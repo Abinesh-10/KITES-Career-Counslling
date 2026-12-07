@@ -5,8 +5,10 @@ import { after } from "next/server";
 import { z } from "zod";
 import { requireAdmin, requireUser } from "@/lib/auth";
 import { parseForm, uuidField, type ActionState } from "@/lib/forms";
+import { getUpiSettings } from "@/lib/data/upi";
+import { isRazorpayConfigured } from "@/lib/env.server";
 import { notifyTimeDecision, notifyTimeRequested } from "@/lib/notify";
-import { checkRequestedTime, REQUEST_MAX_PENDING } from "@/lib/time-request";
+import { checkRequestedTime, overlapsOwnBooking, REQUEST_MAX_PENDING, type HeldOrBooked } from "@/lib/time-request";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 // Server Actions are public HTTP endpoints: students act on their own requests, admins on any.
@@ -18,8 +20,8 @@ const refresh = () => {
 
 const requestSchema = z.object({
   serviceId: uuidField,
-  day: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Choose a date."),
-  time: z.string().regex(/^\d{2}:\d{2}$/, "Choose a time."),
+  day: z.string({ error: "Choose a day." }).regex(/^\d{4}-\d{2}-\d{2}$/, "Choose a day."),
+  time: z.string({ error: "Choose a time." }).regex(/^\d{2}:\d{2}$/, "Choose a time."),
   note: z.string().trim().max(1000, "Please keep the note under 1000 characters.").default(""),
 });
 
@@ -43,6 +45,13 @@ export async function requestTime(_: ActionState, form: FormData): Promise<Actio
   const { data: off, error: offError } = await db.rpc("is_day_off", { p_starts: startsAt, p_ends: endsAt });
   if (offError) throw new Error(offError.message);
   if (off) return { ok: false, message: "KITES isn’t available then. Please choose another day or time.", errors: { day: "Not available." } };
+
+  // a time the student already holds or has booked (or one that overlaps it) needs no request
+  const { data: mine, error: mineError } = await db.from("counselling_bookings")
+    .select("status, hold_expires_at, slot:counselling_slots(starts_at, ends_at, status)")
+    .eq("user_id", viewer.id).in("status", ["held", "confirmed"]);
+  if (mineError) throw new Error(mineError.message);
+  if (overlapsOwnBooking((mine ?? []) as HeldOrBooked[], startsAt, endsAt)) return { ok: false, message: "You already have a session at or around that time. Check My bookings, or choose another time.", errors: { day: "Already booked." } };
 
   const { count } = await db.from("time_requests").select("id", { count: "exact", head: true })
     .eq("user_id", viewer.id).eq("status", "pending");
@@ -94,6 +103,10 @@ export async function approveTimeRequest(_: ActionState, form: FormData): Promis
   await requireAdmin();
   const { data, failure } = parseForm(decisionSchema, form);
   if (!data) return failure;
+  // approving holds the time and tells the student to pay, so there must be a way to pay
+  if (!isRazorpayConfigured() && !(await getUpiSettings())) {
+    return { ok: false, message: "Nobody can pay yet, so the time would be held for nothing. Turn on UPI in Settings (or connect Razorpay) first, or decline and arrange it by message." };
+  }
   const db = createAdminClient();
   const { data: result, error } = await db.rpc("approve_time_request", { p_request_id: data.id, p_hold_hours: 48 });
   if (error) throw new Error(error.message);

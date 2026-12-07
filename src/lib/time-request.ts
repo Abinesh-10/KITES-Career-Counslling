@@ -37,3 +37,18 @@ export function checkRequestedTime(day: string, time: string, durationMinutes: n
   if (day < first || day > last) return { ok: false, message: `Choose a day within the next ${REQUEST_MAX_DAYS} days.` };
   return { ok: true, startsAt: iso };
 }
+
+export type HeldOrBooked = {
+  status: string; hold_expires_at: string | null;
+  slot: { starts_at: string; ends_at: string; status: string } | { starts_at: string; ends_at: string; status: string }[] | null;
+};
+
+/** True if the student already has a confirmed session, or an unexpired hold, that overlaps this time. */
+export function overlapsOwnBooking(bookings: HeldOrBooked[], startsAt: string, endsAt: string, now = Date.now()) {
+  const start = Date.parse(startsAt), end = Date.parse(endsAt);
+  return bookings.some((b) => {
+    const slot = Array.isArray(b.slot) ? b.slot[0] : b.slot;
+    const live = b.status === "confirmed" || (b.status === "held" && !!b.hold_expires_at && Date.parse(b.hold_expires_at) > now);
+    return Boolean(slot && live && slot.status === "open" && Date.parse(slot.starts_at) < end && Date.parse(slot.ends_at) > start);
+  });
+}

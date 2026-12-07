@@ -8,6 +8,7 @@ import { KiteFlock } from "@/components/kite-flock";
 import { Notice } from "@/components/ui";
 import { getViewer } from "@/lib/auth";
 import { listServices, type Service } from "@/lib/data/counselling";
+import { getOffDays } from "@/lib/data/availability";
 import { getUpiSettings } from "@/lib/data/upi";
 import { isAdminDbConfigured, isRazorpayConfigured } from "@/lib/env.server";
 import { formatPrice } from "@/lib/format";
@@ -43,10 +44,10 @@ const ADMISSION_STEPS = [
   ["Compare Colleges", "Decide what matters to your family before comparing institutions."],
 ];
 
-type BlockProps = { services: Service[]; signedIn: boolean; paymentsReady: boolean; upiReady: boolean; enquiryLabel: string };
+type BlockProps = { services: Service[]; signedIn: boolean; paymentsReady: boolean; upiReady: boolean; offDays: string[]; enquiryLabel: string };
 
 /** Bookable services of one kind, always on a white sheet for readability. */
-function Bookings({ services, signedIn, paymentsReady, upiReady, enquiryLabel }: BlockProps) {
+function Bookings({ services, signedIn, paymentsReady, upiReady, offDays, enquiryLabel }: BlockProps) {
   if (!services.length) {
     return (
       <div className="rounded-md bg-surface p-6 text-ink sm:p-8">
@@ -63,7 +64,7 @@ function Bookings({ services, signedIn, paymentsReady, upiReady, enquiryLabel }:
           <h3 className="text-xl font-extrabold">{service.title}</h3>
           <p className="mt-1 font-bold text-lagoon">{formatPrice(service.pricePaise)} · {service.durationMinutes} minutes</p>
           <p className="mb-5 mt-3 whitespace-pre-line break-words text-sm leading-7 text-muted">{service.description}</p>
-          <BookingPicker service={service} signedIn={signedIn} paymentsReady={paymentsReady} upiReady={upiReady} />
+          <BookingPicker service={service} signedIn={signedIn} paymentsReady={paymentsReady} upiReady={upiReady} offDays={offDays} />
         </article>
       ))}
     </div>
@@ -71,12 +72,14 @@ function Bookings({ services, signedIn, paymentsReady, upiReady, enquiryLabel }:
 }
 
 export default async function CounsellingPage() {
-  const [viewer, catalogue, upi] = await Promise.all([getViewer(), listServices(), getUpiSettings()]);
+  const [viewer, catalogue, upi, offDays] = await Promise.all([getViewer(), listServices(), getUpiSettings(), getOffDays()]);
   const shared = {
     signedIn: Boolean(viewer),
     paymentsReady: isRazorpayConfigured() && isAdminDbConfigured(),
     // paying straight to the counsellor's UPI ID, checked by hand
     upiReady: Boolean(upi),
+    // whole days KITES is closed, so "ask for another time" can say so before the request is sent
+    offDays,
   };
   const counselling = catalogue.services.filter((s) => s.category === "counselling");
   const groups = counselling.filter((s) => s.type === "group");

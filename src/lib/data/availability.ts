@@ -1,6 +1,7 @@
 import "server-only";
 import { isClosed, istDay, type WeeklyRule } from "@/lib/calendar-core";
-import type { createAdminClient } from "@/lib/supabase/admin";
+import { isAdminDbConfigured } from "@/lib/env.server";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 type Db = ReturnType<typeof createAdminClient>;
 
@@ -44,4 +45,15 @@ export async function getLookAfter(db: Db, closed: (slot: { startsAt: string; en
   return (data as unknown as LookAfter[])
     .filter((b) => closed({ startsAt: b.slot.starts_at, endsAt: b.slot.ends_at }))
     .sort((a, b) => a.slot.starts_at.localeCompare(b.slot.starts_at));
+}
+
+/** Upcoming whole days KITES is closed (dates only, no private notes). Empty if they can’t be read. */
+export async function getOffDays(): Promise<string[]> {
+  if (!isAdminDbConfigured()) return [];
+  try {
+    const { data, error } = await createAdminClient().from("closed_days").select("day").gte("day", istDay(new Date())).order("day").limit(400);
+    return error ? [] : data.map((d) => d.day as string);
+  } catch {
+    return [];
+  }
 }

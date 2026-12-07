@@ -10,9 +10,9 @@ import { UpiPay } from "@/components/upi-pay";
 import type { Service } from "@/lib/data/counselling";
 import { formatDateTime, formatPrice } from "@/lib/format";
 
-type Props = { service: Service; signedIn: boolean; paymentsReady: boolean; upiReady?: boolean };
+type Props = { service: Service; signedIn: boolean; paymentsReady: boolean; upiReady?: boolean; offDays?: string[] };
 
-export function BookingPicker({ service, signedIn, paymentsReady, upiReady = false }: Props) {
+export function BookingPicker({ service, signedIn, paymentsReady, upiReady = false, offDays = [] }: Props) {
   const [slotId, setSlotId] = useState("");
   const [note, setNote] = useState("");
   const [mode, setMode] = useState<"listed" | "request">("listed");
@@ -37,7 +37,7 @@ export function BookingPicker({ service, signedIn, paymentsReady, upiReady = fal
           <button type="button" className={tab} aria-pressed={requesting} onClick={() => setMode("request")}>Ask for another time</button>
         </div>
       )}
-      {requesting ? <RequestTime service={service} signedIn={signedIn} /> : <div className="grid grid-cols-1 gap-6 @3xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] @3xl:gap-8">
+      {requesting ? <RequestTime service={service} signedIn={signedIn} offDays={offDays} /> : <div className="grid grid-cols-1 gap-6 @3xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] @3xl:gap-8">
         <div className="@container min-w-0">
           {group ? (
             <fieldset>

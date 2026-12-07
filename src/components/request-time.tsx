@@ -1,24 +1,34 @@
 "use client";
 
 import Link from "next/link";
+import { useState, type ChangeEvent } from "react";
 import { requestTime } from "@/app/actions/time-requests";
 import { ActionForm, Field, SubmitButton } from "@/components/form";
 import type { Service } from "@/lib/data/counselling";
 import { formatPrice } from "@/lib/format";
 import { requestDays, requestTimes, REQUEST_MIN_LEAD_HOURS } from "@/lib/time-request";
 
+const CLOSED_MESSAGE = "KITES is closed on that day. Please choose another day.";
+
 /**
  * "None of these times suit me": the student picks any day and time. Nothing is booked and nothing
  * is paid; it goes to the counsellor, who approves or declines it.
  */
-export function RequestTime({ service, signedIn }: { service: Service; signedIn: boolean }) {
+export function RequestTime({ service, signedIn, offDays = [] }: { service: Service; signedIn: boolean; offDays?: string[] }) {
   const { first, last } = requestDays();
+  const [closed, setClosed] = useState("");
+  // a date box can't grey out single days, so say it as soon as one is chosen and stop the form being sent
+  const checkDay = (e: ChangeEvent<HTMLInputElement>) => {
+    const off = offDays.includes(e.currentTarget.value);
+    e.currentTarget.setCustomValidity(off ? CLOSED_MESSAGE : "");
+    setClosed(off ? e.currentTarget.value : "");
+  };
   return (
     <div className="grid grid-cols-1 gap-6 @3xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] @3xl:gap-8">
       <ActionForm action={requestTime} className="min-w-0 space-y-4">
         <input type="hidden" name="serviceId" value={service.id} />
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field name="day" label="Day" type="date" min={first} max={last} required />
+          <Field name="day" label="Day" type="date" min={first} max={last} required onChange={checkDay} hint={closed ? CLOSED_MESSAGE : undefined} />
           <Field name="time" label="Time" as="select" required defaultValue="">
             <option value="" disabled>Choose a time</option>
             {requestTimes(service.durationMinutes).map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}

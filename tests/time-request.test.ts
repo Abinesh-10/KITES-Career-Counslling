@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkRequestedTime, requestDays, requestTimes } from "../src/lib/time-request";
+import { checkRequestedTime, overlapsOwnBooking, requestDays, requestTimes } from "../src/lib/time-request";
 
 // 10:00 am on Mon 7 Dec 2026, Indian time
 const NOW = new Date("2026-12-07T10:00:00+05:30");
@@ -30,5 +30,23 @@ describe("asking for an unlisted time", () => {
     expect(checkRequestedTime("2026-12-09", "20:00", 15, NOW).ok).toBe(false);
     expect(checkRequestedTime("2027-06-01", "10:00", 15, NOW).ok).toBe(false);
     expect(checkRequestedTime("not a day", "10:00", 15, NOW).ok).toBe(false);
+  });
+});
+
+describe("a time the student already has", () => {
+  const slot = { starts_at: "2026-12-09T05:30:00.000Z", ends_at: "2026-12-09T05:45:00.000Z", status: "open" };
+  const now = Date.parse("2026-12-07T10:00:00+05:30");
+  const future = "2026-12-08T10:00:00.000Z";
+
+  it("refuses a request that overlaps a confirmed session or a live hold", () => {
+    expect(overlapsOwnBooking([{ status: "confirmed", hold_expires_at: null, slot }], slot.starts_at, slot.ends_at, now)).toBe(true);
+    expect(overlapsOwnBooking([{ status: "held", hold_expires_at: future, slot: [slot] }], "2026-12-09T05:40:00.000Z", "2026-12-09T05:55:00.000Z", now)).toBe(true);
+  });
+
+  it("allows a different time, back-to-back times, expired holds and closed slots", () => {
+    expect(overlapsOwnBooking([{ status: "confirmed", hold_expires_at: null, slot }], slot.ends_at, "2026-12-09T06:00:00.000Z", now)).toBe(false);
+    expect(overlapsOwnBooking([{ status: "held", hold_expires_at: "2026-12-07T01:00:00.000Z", slot }], slot.starts_at, slot.ends_at, now)).toBe(false);
+    expect(overlapsOwnBooking([{ status: "confirmed", hold_expires_at: null, slot: { ...slot, status: "cancelled" } }], slot.starts_at, slot.ends_at, now)).toBe(false);
+    expect(overlapsOwnBooking([], slot.starts_at, slot.ends_at, now)).toBe(false);
   });
 });
