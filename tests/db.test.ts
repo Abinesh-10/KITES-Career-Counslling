@@ -111,6 +111,7 @@ beforeAll(async () => {
   await db.exec(readFileSync("supabase/migrations/0009_weekly_reschedule_email.sql", "utf8"));
   await db.exec(readFileSync("supabase/migrations/0010_parent_consent.sql", "utf8"));
   await db.exec(readFileSync("supabase/migrations/0011_manual_upi.sql", "utf8"));
+  await db.exec(readFileSync("supabase/migrations/0013_time_requests.sql", "utf8"));
 }, 60_000);
 
 describe("accounts", () => {
@@ -932,6 +933,76 @@ describe("unpaid holds", () => {
     await db.exec("set role authenticated");
     try {
       await expect(db.query("select public.hold_booking(gen_random_uuid(), gen_random_uuid(), '')")).rejects.toThrow("permission denied");
+    } finally {
+      await db.exec("reset role");
+    }
+  });
+});
+
+describe("time requests", () => {
+  let offset = 3000;
+  const nextTime = () => `((current_date + ${++offset}) + time '11:00') at time zone 'Asia/Kolkata'`;
+  async function service(type = "individual") {
+    return (await one<{ id: string }>(
+      `insert into public.counselling_services (type, title, price_paise, duration_minutes, default_capacity)
+       values ($1, 'Request test', 50000, 15, ${type === "group" ? 5 : 1}) returning id`, [type],
+    )).id;
+  }
+  async function ask(user: string, svc: string, exact?: string) {
+    return (await one<{ id: string }>(
+      `insert into public.time_requests (user_id, service_id, starts_at, student_note) values ($1, $2, ${exact ? "$3::timestamptz" : nextTime()}, 'please') returning id`,
+      exact ? [user, svc, exact] : [user, svc],
+    ));
+  }
+  const approve = (id: string) => rpc("approve_time_request($1)", [id]);
+
+  it("approving opens the time and holds it for that student for two days", async () => {
+    const user = await newStudent();
+    const req = await ask(user, await service());
+    const r = await approve(req.id);
+    expect(r.result).toBe("ok");
+    const slot = await one<{ status: string; capacity: number; mins: number }>(
+      "select status, capacity, extract(epoch from ends_at - starts_at)::int / 60 as mins from public.counselling_slots where id=$1", [r.slot_id]);
+    expect(slot).toEqual({ status: "open", capacity: 1, mins: 15 });
+    const b = await one<{ status: string; user_id: string; hours: number }>(
+      "select status, user_id, round(extract(epoch from hold_expires_at - now()) / 3600)::int as hours from public.counselling_bookings where id=$1", [r.booking_id]);
+    expect(b).toEqual({ status: "held", user_id: user, hours: 48 });
+    expect((await one<{ status: string }>("select status from public.time_requests where id=$1", [req.id])).status).toBe("approved");
+    expect((await approve(req.id)).result).toBe("not_pending"); // only once
+  });
+
+  it("refuses, and leaves nothing behind, when someone else already has that time", async () => {
+    const svc = await service();
+    const first = await ask(await newStudent(), svc);
+    expect((await approve(first.id)).result).toBe("ok");
+    const second = await ask(await newStudent(), svc, (await one<{ s: string }>("select starts_at::text as s from public.time_requests where id=$1", [first.id])).s);
+    expect((await approve(second.id)).result).not.toBe("ok");
+    expect((await one<{ status: string }>("select status from public.time_requests where id=$1", [second.id])).status).toBe("pending");
+    expect((await one<{ n: number }>("select count(*)::int as n from public.counselling_slots where service_id=$1", [svc])).n).toBe(1);
+  });
+
+  it("refuses an off day without opening a slot", async () => {
+    const svc = await service();
+    const req = await ask(await newStudent(), svc);
+    await db.query("insert into public.closed_days (day) select (starts_at at time zone 'Asia/Kolkata')::date from public.time_requests where id=$1", [req.id]);
+    expect((await approve(req.id)).result).toBe("day_off");
+    expect((await one<{ n: number }>("select count(*)::int as n from public.counselling_slots where service_id=$1", [svc])).n).toBe(0);
+  });
+
+  it("is one request for the same time, and group services can't be approved this way", async () => {
+    const user = await newStudent();
+    const svc = await service();
+    const req = await ask(user, svc);
+    await expect(db.query("insert into public.time_requests (user_id, service_id, starts_at) select user_id, service_id, starts_at from public.time_requests where id=$1", [req.id])).rejects.toThrow();
+    const group = await ask(await newStudent(), await service("group"));
+    expect((await approve(group.id)).result).toBe("unavailable");
+  });
+
+  it("is closed to browser roles", async () => {
+    await db.exec("set role authenticated");
+    try {
+      await expect(db.query("select * from public.time_requests")).rejects.toThrow("permission denied");
+      await expect(db.query("select public.approve_time_request(gen_random_uuid())")).rejects.toThrow("permission denied");
     } finally {
       await db.exec("reset role");
     }

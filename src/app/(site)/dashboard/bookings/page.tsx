@@ -1,12 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { studentMoveSession } from "@/app/actions/student";
+import { cancelTimeRequest } from "@/app/actions/time-requests";
+import { ApprovedPayment } from "@/components/approved-payment";
+import { ActionForm, SubmitButton } from "@/components/form";
 import { MoveSession } from "@/components/move-session";
 import { EmptyState, PageHeader, StatusBadge } from "@/components/ui";
 import { STUDENT_MOVE_LIMIT } from "@/lib/calendar-core";
 import { listServices } from "@/lib/data/counselling";
 import { requireUser } from "@/lib/auth";
-import { getBookings } from "@/lib/data/student";
+import { getBookings, getTimeRequests } from "@/lib/data/student";
+import { getUpiSettings } from "@/lib/data/upi";
+import { isAdminDbConfigured, isRazorpayConfigured } from "@/lib/env.server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { formatDateTime } from "@/lib/format";
 
@@ -15,13 +20,19 @@ export const metadata: Metadata = { title: "My counselling bookings" };
 export default async function BookingsPage() {
   const viewer = await requireUser("/dashboard/bookings");
   const admin = createAdminClient();
-  const [bookings, { services }, settings, moves] = await Promise.all([
+  const [allBookings, requests, upi, { services }, settings, moves] = await Promise.all([
     getBookings(viewer.id),
+    getTimeRequests(viewer.id),
+    getUpiSettings(),
     listServices(),
     admin.from("app_settings").select("student_reschedule_hours").single(),
     // students can't read this column themselves, so the server reads it for their own bookings only
     admin.from("counselling_bookings").select("id, student_reschedules").eq("user_id", viewer.id),
   ]);
+  const paymentsReady = isRazorpayConfigured() && isAdminDbConfigured();
+  // an approved time that still needs paying is shown with its request, not twice
+  const waitingForPayment = new Set(requests.filter((r) => r.payable && r.slotId).map((r) => r.slotId as string));
+  const bookings = allBookings.filter((b) => !(b.status === "held" && waitingForPayment.has(b.slotId)));
   const movesMade = new Map((moves.data ?? []).map((m) => [m.id as string, m.student_reschedules as number]));
   // 0 means students can't move sessions themselves
   const hours: number = settings.data?.student_reschedule_hours ?? 0;
@@ -41,6 +52,45 @@ export default async function BookingsPage() {
         actions={<Link href="/counselling" className="btn btn-accent">Book a session</Link>}
       />
       <div className="container-page py-10">
+        {requests.length > 0 && (
+          <section aria-labelledby="requests-heading" className="mb-8">
+            <h2 id="requests-heading" className="font-display text-xl font-extrabold text-brand">Times you asked for</h2>
+            <p className="mt-1 text-sm text-muted">These are not booked yet. KITES looks at each one and tells you by email.</p>
+            <ul className="panel mt-4">
+              {requests.map((r) => (
+                <li key={r.id} className="border-b border-line p-5 last:border-b-0">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <p className="text-xs font-semibold text-muted">One-to-one session · requested time</p>
+                      <h3 className="mt-1 text-lg font-bold">{r.title}</h3>
+                      <p className="mt-1 text-sm">{formatDateTime(r.startsAt)}</p>
+                    </div>
+                    <StatusBadge status={r.status === "pending" ? "awaiting" : r.status} />
+                  </div>
+                  {r.note && <p className="mt-3 text-sm text-muted"><span className="font-semibold text-ink">Your note:</span> {r.note}</p>}
+                  {r.reply && <p className="mt-3 text-sm"><span className="font-semibold text-brand">From KITES:</span> {r.reply}</p>}
+                  {r.status === "pending" && (
+                    <ActionForm action={cancelTimeRequest} confirm="Cancel this request?" className="mt-4">
+                      <input type="hidden" name="id" value={r.id} />
+                      <SubmitButton className="btn btn-outline btn-sm">Cancel request</SubmitButton>
+                    </ActionForm>
+                  )}
+                  {r.status === "approved" && r.slotId && (
+                    <div className="mt-4 space-y-3">
+                      <p className="text-sm font-semibold text-lagoon">Approved. This time is held for you. It is confirmed once you pay.</p>
+                      {r.payable
+                        ? <ApprovedPayment slotId={r.slotId} pricePaise={r.pricePaise} paymentsReady={paymentsReady} upiReady={Boolean(upi)} />
+                        : <p className="text-sm text-muted">This time has passed. Please ask for another.</p>}
+                    </div>
+                  )}
+                  {r.status === "declined" && (
+                    <p className="mt-3 text-sm text-muted">You can pick a listed time or ask for another on the <Link href="/counselling" className="text-link">Counselling page</Link>.</p>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         {bookings.length === 0 ? (
           <EmptyState title="No counselling bookings yet">Booked sessions and any joining details will appear here.</EmptyState>
         ) : (

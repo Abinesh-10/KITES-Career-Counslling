@@ -16,13 +16,14 @@ async function waiting(): Promise<Record<string, number>> {
   if (!isAdminDbConfigured()) return {};
   try {
     const db = await adminDb();
-    const [enquiries, closures, upi] = await Promise.all([
+    const [enquiries, closures, upi, requests] = await Promise.all([
       db.from("enquiries").select("id", { count: "exact", head: true }).eq("status", "new"),
       getClosures(db),
       db.from("upi_claims").select("id", { count: "exact", head: true }).eq("status", "pending"),
+      db.from("time_requests").select("id", { count: "exact", head: true }).eq("status", "pending"),
     ]);
     const lookAfter = await getLookAfter(db, closures.closed);
-    return { "/admin/enquiries": enquiries.count ?? 0, "/admin/calendar": lookAfter.length, "/admin/upi": upi.count ?? 0 };
+    return { "/admin/enquiries": enquiries.count ?? 0, "/admin/calendar": lookAfter.length, "/admin/upi": upi.count ?? 0, "/admin/requests": requests.count ?? 0 };
   } catch {
     return {};
   }

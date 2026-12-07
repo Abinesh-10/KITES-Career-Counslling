@@ -1,5 +1,6 @@
 import "server-only";
 import { toVideo, VIDEO_COLUMNS, type VideoSummary } from "@/lib/data/catalog";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
 // Every query here runs as the student, so Row Level Security limits it to their
@@ -107,4 +108,46 @@ export async function getBookings(userId: string): Promise<BookingRecord[]> {
       serviceId: slot.service_id,
     };
   });
+}
+
+export type TimeRequestRecord = {
+  id: string; status: "pending" | "approved" | "declined"; startsAt: string; note: string; reply: string;
+  serviceId: string; title: string; pricePaise: number; durationMinutes: number; slotId: string | null;
+  /** approved, and its time is still free for this student to pay for */
+  payable: boolean;
+};
+
+/**
+ * The student's requests for unlisted times that still need their attention: waiting, recently declined,
+ * or approved and not yet paid. Read by the server for this student only (the table has no browser access).
+ */
+export async function getTimeRequests(userId: string): Promise<TimeRequestRecord[]> {
+  const db = createAdminClient();
+  const since = new Date(Date.now() - 14 * 86_400_000).toISOString();
+  const { data, error } = await db.from("time_requests")
+    .select("id, status, starts_at, student_note, admin_reply, service_id, slot_id, service:counselling_services!inner(title, price_paise, duration_minutes)")
+    .eq("user_id", userId).in("status", ["pending", "approved", "declined"]).gte("created_at", since)
+    .order("created_at", { ascending: false }).limit(20);
+  // before the time_requests migration is applied, the page just carries on without them
+  if (error) { console.error("getTimeRequests failed", error.message); return []; }
+
+  const slotIds = data.filter((r) => r.slot_id).map((r) => r.slot_id as string);
+  const booked = new Map<string, string>();
+  if (slotIds.length) {
+    const { data: rows, error: bookingError } = await db.from("counselling_bookings")
+      .select("slot_id, status").eq("user_id", userId).in("slot_id", slotIds).in("status", ["held", "confirmed"]);
+    if (bookingError) throw new Error("Could not load your requests.");
+    for (const row of rows) booked.set(row.slot_id, row.status);
+  }
+  return data
+    // once paid, it is an ordinary booking and lives in that list
+    .filter((r) => !(r.status === "approved" && booked.get(r.slot_id as string) === "confirmed"))
+    .map((r) => {
+      const service = r.service as unknown as { title: string; price_paise: number; duration_minutes: number };
+      return {
+        id: r.id, status: r.status as TimeRequestRecord["status"], startsAt: r.starts_at, note: r.student_note, reply: r.admin_reply,
+        serviceId: r.service_id, title: service.title, pricePaise: service.price_paise, durationMinutes: service.duration_minutes,
+        slotId: r.slot_id, payable: r.status === "approved" && new Date(r.starts_at).getTime() > Date.now(),
+      };
+    });
 }

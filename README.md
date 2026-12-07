@@ -80,6 +80,7 @@ rebuild after changing them.
    9. `supabase/migrations/0009_weekly_reschedule_email.sql`: weekly off times, student rescheduling, email records
    10. `supabase/migrations/0010_parent_consent.sql`: age group and parent or guardian consent
    11. `supabase/migrations/0011_manual_upi.sql`: backup payment straight to a UPI ID, checked by hand
+   12. `supabase/migrations/0013_time_requests.sql`: students asking for a time that isn't listed (run 0012 first if you use payment proofs)
    12. `supabase/migrations/0012_payment_proofs_bucket.sql`: private bucket for payment screenshots
 
 How access works:
@@ -230,6 +231,20 @@ Create a one-to-one service under *Admin > Appointments > Services and timings*
 Students pick a date, then **Morning** (8 am to 12 noon) or **Afternoon &
 evening** (12 noon to 8 pm), then an hour, then a 15-minute time. Group
 sessions are still listed by date with their seats.
+
+### Times that aren't listed
+
+On a one-to-one service a student can press **Ask for another time**, pick any day and time
+(8 am to 8 pm, on the quarter hour, at least 12 hours ahead and within 60 days) and send it.
+Nothing is booked or paid by asking, and a student can have three requests waiting. It appears
+in *Admin > Appointments > Time requests* (with a count on the menu, and an email to
+`ADMIN_NOTIFY_EMAIL`).
+
+**Approve** opens that time as a normal slot and holds it for the student for 48 hours, then
+emails them. They pay from *My bookings* the usual way, and it is confirmed on payment. Approval
+is refused, and nothing is opened, if the day is off, you already have something at that time,
+or the student has two other unpaid times. **Decline** tells the student, with an optional
+message. Group sessions can't be requested.
 
 There is **one counsellor**: once a time is booked or being paid for, every
 overlapping time in any service becomes unavailable. A second counsellor would

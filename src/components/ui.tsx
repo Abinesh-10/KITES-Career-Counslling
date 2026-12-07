@@ -57,10 +57,10 @@ export function Notice({
   );
 }
 
-const GOOD = ["paid", "confirmed", "completed", "ready", "published", "active", "open"];
-const BAD = ["failed", "cancelled", "expired", "revoked", "needs_refund"];
+const GOOD = ["paid", "confirmed", "completed", "ready", "published", "active", "open", "approved"];
+const BAD = ["failed", "cancelled", "expired", "revoked", "needs_refund", "declined"];
 const LABELS: Record<string, string> = {
-  created: "Not completed", needs_refund: "Refund due", held: "Awaiting payment", none: "No video",
+  created: "Not completed", needs_refund: "Refund due", held: "Awaiting payment", none: "No video", awaiting: "Waiting for approval",
 };
 
 export function StatusBadge({ status }: { status: string }) {

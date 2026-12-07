@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useId, useState } from "react";
 import { CheckoutButton } from "@/components/checkout-button";
+import { RequestTime } from "@/components/request-time";
 import { SeatSky } from "@/components/seat-sky";
 import { TimePicker } from "@/components/time-picker";
 import { UpiPay } from "@/components/upi-pay";
@@ -14,18 +15,29 @@ type Props = { service: Service; signedIn: boolean; paymentsReady: boolean; upiR
 export function BookingPicker({ service, signedIn, paymentsReady, upiReady = false }: Props) {
   const [slotId, setSlotId] = useState("");
   const [note, setNote] = useState("");
+  const [mode, setMode] = useState<"listed" | "request">("listed");
   const noteId = useId();
   const group = service.type === "group";
   const selected = service.slots.find((s) => s.id === slotId && s.seatsLeft > 0);
 
-  if (!service.slots.length) {
+  // one-to-one students can also ask for a time that isn't listed; group dates are fixed
+  const canRequest = !group;
+  if (!service.slots.length && !canRequest) {
     return <p className="text-sm text-muted">No dates are open right now. Please check back later.</p>;
   }
+  const requesting = canRequest && (mode === "request" || !service.slots.length);
+  const tab = "rounded-sm border px-3 py-2 text-sm font-semibold aria-pressed:border-brand aria-pressed:bg-brand aria-pressed:text-white border-line-strong bg-surface text-brand";
 
   // side by side when the card is wide enough, stacked otherwise
   return (
     <div className="@container">
-      <div className="grid grid-cols-1 gap-6 @3xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] @3xl:gap-8">
+      {canRequest && (
+        <div role="group" aria-label="How to choose a time" className="mb-5 flex flex-wrap gap-2">
+          {service.slots.length > 0 && <button type="button" className={tab} aria-pressed={!requesting} onClick={() => setMode("listed")}>Choose a listed time</button>}
+          <button type="button" className={tab} aria-pressed={requesting} onClick={() => setMode("request")}>Ask for another time</button>
+        </div>
+      )}
+      {requesting ? <RequestTime service={service} signedIn={signedIn} /> : <div className="grid grid-cols-1 gap-6 @3xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] @3xl:gap-8">
         <div className="@container min-w-0">
           {group ? (
             <fieldset>
@@ -98,7 +110,7 @@ export function BookingPicker({ service, signedIn, paymentsReady, upiReady = fal
             </>
           )}
         </div>
-      </div>
+      </div>}
     </div>
   );
 }

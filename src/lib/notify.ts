@@ -129,6 +129,59 @@ export const notifySessionMoved = (bookingId: string, previousStart: string | nu
     }
   });
 
+/** A student asked for a time that isn't listed: the counsellor decides. */
+export const notifyTimeRequested = (r: { student: string; service: string; startsAt: string; note: string }) =>
+  safely("time requested", () => sendEmail({
+    to: emailEnv.admin,
+    subject: `Time request: ${r.student}, ${formatDateTime(r.startsAt)}`,
+    heading: "A student asked for another time",
+    lines: [
+      `${r.student} would like ${sessionName(r.service)} on ${formatDateTime(r.startsAt)}.`,
+      r.note ? `They wrote: ${r.note}` : "",
+      "Nothing is booked. Approve it if the time suits you, or decline it.",
+    ].filter(Boolean),
+    button: { label: "Open time requests", href: `${site()}/admin/requests` },
+  }));
+
+/** The counsellor answered a request. An approval tells the student to pay to confirm. */
+export const notifyTimeDecision = (requestId: string) =>
+  safely("time request decision", async () => {
+    const { data } = await createAdminClient().from("time_requests")
+      .select("status, starts_at, admin_reply, student:profiles(full_name, email), service:counselling_services(title)")
+      .eq("id", requestId).maybeSingle();
+    const r = data as unknown as { status: string; starts_at: string; admin_reply: string; student: { full_name: string; email: string } | null; service: { title: string } } | null;
+    if (!r?.student?.email) return;
+    const when = formatDateTime(r.starts_at);
+    const hello = `Hello ${r.student.full_name || "there"},`;
+    if (r.status === "approved") {
+      await sendEmail({
+        to: r.student.email,
+        subject: `Approved: your KITES session on ${when}`,
+        heading: "Your requested time is approved",
+        lines: [
+          hello,
+          `Premalatha Ma’am has approved your request for a ${sessionName(r.service.title)} on ${when}.`,
+          "The time is kept for you for 48 hours. It is confirmed once you pay, from My bookings.",
+          r.admin_reply ? `Message from KITES: ${r.admin_reply}` : "",
+        ].filter(Boolean),
+        button: { label: "Pay and confirm", href: `${site()}/dashboard/bookings` },
+      });
+    } else if (r.status === "declined") {
+      await sendEmail({
+        to: r.student.email,
+        subject: "About your KITES time request",
+        heading: "We couldn’t do that time",
+        lines: [
+          hello,
+          `We are sorry: we can’t offer a ${sessionName(r.service.title)} on ${when}.`,
+          r.admin_reply ? `Message from KITES: ${r.admin_reply}` : "",
+          "You are welcome to choose one of the listed times, or ask for another.",
+        ].filter(Boolean),
+        button: { label: "See available times", href: `${site()}/counselling` },
+      });
+    }
+  });
+
 export const notifySessionCancelled = (bookingId: string) =>
   safely("session cancelled", async () => {
     const b = await loadBooking(bookingId);

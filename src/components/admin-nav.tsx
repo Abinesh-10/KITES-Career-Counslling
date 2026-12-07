@@ -11,6 +11,7 @@ const SECTIONS = [
     pages: [
       { href: "/admin/calendar", label: "Calendar" },
       { href: "/admin/bookings", label: "Bookings" },
+      { href: "/admin/requests", label: "Time requests" },
       { href: "/admin/counselling", label: "Services and timings" },
     ],
   },
@@ -44,6 +45,7 @@ function Badge({ count, label }: { count: number; label: string }) {
 
 const BADGE_LABELS: Record<string, string> = {
   "/admin/enquiries": "new enquiries", "/admin/calendar": "students to look after", "/admin/upi": "UPI payments to check",
+  "/admin/requests": "time requests to answer",
 };
 
 export function AdminNav({ badges = {} }: { badges?: Record<string, number> }) {
