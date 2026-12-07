@@ -27,7 +27,7 @@ export default async function Student({ params }: { params: Promise<{ id: string
   if (!uuidField.safeParse(id).success) notFound();
   const db = await adminDb();
   const [profile, purchases, payments, noteRows] = await Promise.all([
-    db.from("profiles").select("full_name, email, phone, created_at").eq("id", id).maybeSingle(),
+    db.from("profiles").select("*").eq("id", id).maybeSingle(),
     db.from("purchases")
       .select("id, status, views_allowed, views_used, repurchase_enabled, created_at, video:videos(title), sessions:viewing_sessions(status, covered_seconds, duration_seconds, start_count)")
       .eq("user_id", id).order("created_at", { ascending: false }),
@@ -51,6 +51,15 @@ export default async function Student({ params }: { params: Promise<{ id: string
       intro={[profile.data.email, profile.data.phone, `Registered ${formatDate(profile.data.created_at)}`].filter(Boolean).join(" · ")}
       actions={<Link href="/admin/students" className="btn btn-outline btn-sm">All students</Link>}
     >
+      {profile.data.age_group === "minor" && (
+        <section aria-labelledby="parent-heading" className="panel mb-6 max-w-3xl p-5 text-sm">
+          <h2 id="parent-heading" className="font-bold">Under 18: parent or guardian</h2>
+          <p className="mt-1">{profile.data.parent_name} · <a className="text-link" href={`tel:${profile.data.parent_phone.replace(/[^\d+]/g, "")}`}>{profile.data.parent_phone}</a></p>
+          <p className="mt-1 text-muted">
+            {profile.data.parent_consent_at ? `Consent ticked at sign-up on ${formatDate(profile.data.parent_consent_at)}. This was not verified.` : "No consent was recorded."}
+          </p>
+        </section>
+      )}
       <section aria-label="Counsellor notes" className="mb-10 max-w-3xl">
         <Notes notes={notes} studentId={id} label="Add a note about this student" />
       </section>

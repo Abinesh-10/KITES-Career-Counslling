@@ -21,8 +21,20 @@ const registerSchema = z
   .object({
     fullName: nameField, email: emailField, phone: phoneField, password: passwordField, confirmPassword: z.string(),
     acceptTerms: z.literal("on", { error: "Please confirm this to create an account." }),
+    ageGroup: z.enum(["adult", "minor"], { error: "Choose your age." }),
+    parentName: z.string().trim().max(120, "That name is too long.").default(""),
+    parentPhone: phoneField.default(""),
+    parentConsent: z.string().optional(),
   })
-  .refine(matching, MISMATCH);
+  .refine(matching, MISMATCH)
+  // a student under 18 can only register with a parent or guardian's details and consent
+  .superRefine((v, context) => {
+    if (v.ageGroup !== "minor") return;
+    const need = (path: string, message: string) => context.addIssue({ code: "custom", path: [path], message });
+    if (v.parentName.length < 2) need("parentName", "Enter your parent or guardian’s name.");
+    if (!v.parentPhone) need("parentPhone", "Enter your parent or guardian’s phone number.");
+    if (v.parentConsent !== "on") need("parentConsent", "Your parent or guardian needs to agree before you can register.");
+  });
 
 export async function register(_: ActionState, form: FormData): Promise<ActionState> {
   const { data, values, failure } = parseForm(registerSchema, form);
@@ -35,7 +47,11 @@ export async function register(_: ActionState, form: FormData): Promise<ActionSt
     email: data.email,
     password: data.password,
     options: {
-      data: { full_name: data.fullName, phone: data.phone, accepted_terms: true },
+      data: {
+        full_name: data.fullName, phone: data.phone, accepted_terms: true, age_group: data.ageGroup,
+        // parent details are kept only for students under 18
+        ...(data.ageGroup === "minor" && { parent_name: data.parentName, parent_phone: data.parentPhone, parent_consent: true }),
+      },
       emailRedirectTo: `${publicEnv.siteUrl}/auth/confirm?next=${encodeURIComponent(next)}`,
     },
   });

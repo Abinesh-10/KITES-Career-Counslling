@@ -14,7 +14,8 @@ export default function PrivacyPage() {
           "KITES Career Counselling (“KITES”, “we”) operates this website. This policy applies to students, parents, guardians and anyone who sends us an enquiry.",
         ] },
         { title: "Information we collect", paragraphs: ["We ask only for what we need to provide the service."], points: [
-          "Account details: name, email address, an optional phone number, and when you accepted the terms.",
+          "Account details: name, email address, an optional phone number, whether you are 18 or older, and when you accepted the terms.",
+          "For students under 18: a parent or guardian’s name and phone number, and when their consent was given.",
           "Enquiries: parent or guardian’s name, student’s name, class or level, academic stream, the guidance you need, phone number, preferred contact method and when you gave permission to be contacted.",
           "Purchases and bookings: what you bought or booked, amounts, order and payment references, payment status, and any note you add to a booking.",
           "Counselling records: the counsellor’s own notes about discussions with a student and what to follow up. Only authorised administrators can see them in the system.",
@@ -37,7 +38,7 @@ export default function PrivacyPage() {
         ] },
         { title: "Students under 18", points: [
           "A person under 18 should register, send an enquiry, buy or book only with the permission and involvement of a parent or guardian.",
-          "Registration and enquiry forms ask you to confirm that permission. We may ask a parent or guardian to confirm it further.",
+          "Registration asks for a parent or guardian’s details and consent, and the enquiry form asks you to confirm permission. We may ask a parent or guardian to confirm it further.",
           "We do not use students’ information for advertising or behavioural tracking.",
           "A parent or guardian may ask to see, correct or delete their child’s information.",
         ] },
