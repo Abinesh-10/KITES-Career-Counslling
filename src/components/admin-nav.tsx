@@ -26,7 +26,10 @@ const SECTIONS = [
       { href: "/admin/categories", label: "Categories" },
     ],
   },
-  { label: "Revenue", pages: [{ href: "/admin/revenue", label: "Revenue" }] },
+  {
+    label: "Revenue",
+    pages: [{ href: "/admin/revenue", label: "Revenue" }, { href: "/admin/upi", label: "UPI payments" }],
+  },
 ];
 
 /** A small count, e.g. new enquiries. Hidden when zero. */
@@ -39,7 +42,9 @@ function Badge({ count, label }: { count: number; label: string }) {
   );
 }
 
-const BADGE_LABELS: Record<string, string> = { "/admin/enquiries": "new enquiries", "/admin/calendar": "students to look after" };
+const BADGE_LABELS: Record<string, string> = {
+  "/admin/enquiries": "new enquiries", "/admin/calendar": "students to look after", "/admin/upi": "UPI payments to check",
+};
 
 export function AdminNav({ badges = {} }: { badges?: Record<string, number> }) {
   const pathname = usePathname();

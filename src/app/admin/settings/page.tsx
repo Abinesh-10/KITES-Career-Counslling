@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { saveSettings } from "@/app/actions/admin";
+import { saveUpiSettings } from "@/app/actions/admin-upi";
 import { AdminPage } from "@/components/admin-ui";
 import { ActionForm, Field, SubmitButton } from "@/components/form";
 import { adminDb, must } from "@/lib/data/admin";
@@ -9,6 +11,7 @@ export const metadata: Metadata = { title: "Settings" };
 export default async function Settings() {
   const db = await adminDb();
   const settings = must(await db.from("app_settings").select("completion_threshold, max_starts_per_session, hold_minutes, student_reschedule_hours").single());
+  const upi = must(await db.from("app_settings").select("upi_id, upi_payee_name").single());
   return (
     <AdminPage title="Settings">
       <div className="max-w-xl">
@@ -33,6 +36,17 @@ export default async function Settings() {
             hint="For example 24 means up to a day before. Each session can be moved twice this way. Enter 0 to turn this off, so students must contact you."
           />
           <SubmitButton pendingLabel="Saving…">Save settings</SubmitButton>
+        </ActionForm>
+
+        <h2 className="mb-1 mt-12 text-xl font-bold">Pay by UPI (backup)</h2>
+        <p className="mb-5 text-sm leading-6 text-muted">
+          Lets students pay straight to your UPI ID if online payment is down. They send you the UTR and a screenshot, and you approve each one in{" "}
+          <Link href="/admin/upi" className="text-link">UPI payments</Link>. Use a business account, not a personal one. Leave the ID blank to turn this off.
+        </p>
+        <ActionForm action={saveUpiSettings}>
+          <Field name="upiId" label="UPI ID" defaultValue={String(upi.upi_id ?? "")} placeholder="name@bank" autoComplete="off" />
+          <Field name="payeeName" label="Name shown in the UPI app" defaultValue={String(upi.upi_payee_name ?? "")} hint="Students see this when they pay, so they can check they are paying the right person." />
+          <SubmitButton pendingLabel="Saving…">Save UPI details</SubmitButton>
         </ActionForm>
       </div>
     </AdminPage>

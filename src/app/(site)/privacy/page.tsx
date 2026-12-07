@@ -24,6 +24,7 @@ export default function PrivacyPage() {
         ] },
         { title: "Payment information", paragraphs: [
           "Payments are processed by Razorpay. Your card, bank and UPI credentials are entered with Razorpay. KITES does not receive or store them. We keep the payment references and status.",
+          "If online payment is unavailable, you may pay straight to KITES’s UPI ID instead. We then keep the 12-digit UTR (bank reference) you give us and the screenshot you upload, so that we can check the payment. Only authorised administrators can see them, and we delete the screenshot about three months after the payment has been checked.",
         ] },
         { title: "How we use information", points: [
           "To create and secure your account.",

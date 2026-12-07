@@ -7,7 +7,7 @@ export const jsonError = (status: number, message: string, code?: string) =>
   NextResponse.json({ error: message, code }, { status });
 
 /** Browsers send Origin on cross-site POSTs; reject any that isn't this site. */
-function isSameOrigin(request: Request) {
+export function isSameOrigin(request: Request) {
   const origin = request.headers.get("origin");
   const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host");
   if (!origin || !host) return false;

@@ -2,7 +2,7 @@ import "server-only";
 import { addDays, dayStart, istDay } from "@/lib/calendar-core";
 import { emailEnv, isEmailConfigured, sendEmail } from "@/lib/email";
 import { publicEnv } from "@/lib/env";
-import { formatDateTime } from "@/lib/format";
+import { formatDateTime, formatPrice } from "@/lib/format";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 /**
@@ -47,6 +47,19 @@ export const notifyNewEnquiry = (e: { reference: string; parentName: string; stu
       `Reference ${e.reference}.`,
     ],
     button: { label: "Open enquiries", href: `${site()}/admin/enquiries?status=new` },
+  }));
+
+/** A student paid by UPI and is waiting: the counsellor has to check the money and approve it. */
+export const notifyUpiClaim = (c: { student: string; item: string; amountPaise: number; utr: string }) =>
+  safely("upi claim", () => sendEmail({
+    to: emailEnv.admin,
+    subject: `UPI payment to check: ${formatPrice(c.amountPaise)} from ${c.student}`,
+    heading: "A UPI payment is waiting to be checked",
+    lines: [
+      `${c.student} says they paid ${formatPrice(c.amountPaise)} for ${c.item}.`,
+      `UTR: ${c.utr}. Check it in your bank or UPI app before approving. Nothing is unlocked until you do.`,
+    ],
+    button: { label: "Open UPI payments", href: `${site()}/admin/upi` },
   }));
 
 /** After a payment is verified: tells the student and the counsellor, once, however many times it is called. */

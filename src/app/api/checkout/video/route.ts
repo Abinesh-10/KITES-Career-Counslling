@@ -1,12 +1,17 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { jsonError, studentRoute } from "@/lib/api";
-import { openOrder } from "@/lib/data/checkout";
+import { openOrder, openUpiOrder } from "@/lib/data/checkout";
+import { getUpiSettings } from "@/lib/data/upi";
 import { isAdminDbConfigured, isRazorpayConfigured } from "@/lib/env.server";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-export const POST = studentRoute(z.object({ videoId: z.uuid() }), async ({ videoId }, viewer) => {
-  if (!isRazorpayConfigured() || !isAdminDbConfigured()) {
+// "upi" is the manual fallback: the student pays the counsellor's UPI ID and an admin approves it
+const schema = z.object({ videoId: z.uuid(), method: z.enum(["razorpay", "upi"]).default("razorpay") });
+
+export const POST = studentRoute(schema, async ({ videoId, method }, viewer) => {
+  const upi = method === "upi" ? await getUpiSettings() : null;
+  if (!(method === "upi" ? upi : isRazorpayConfigured()) || !isAdminDbConfigured()) {
     return jsonError(503, "Online payment isn’t set up yet. Please try again later.", "not_configured");
   }
   const db = createAdminClient();
@@ -29,7 +34,6 @@ export const POST = studentRoute(z.object({ videoId: z.uuid() }), async ({ video
   if (owned.error) throw new Error(owned.error.message);
   if (owned.count) return jsonError(409, "You’ve already purchased this video. Find it in your dashboard.", "already_owned");
 
-  return NextResponse.json(
-    await openOrder(viewer, { kind: "video", videoId, amountPaise: video.price_paise, description: video.title }),
-  );
+  const target = { kind: "video", videoId, amountPaise: video.price_paise, description: video.title } as const;
+  return NextResponse.json(upi ? await openUpiOrder(viewer, target, upi) : await openOrder(viewer, target));
 });

@@ -5,12 +5,13 @@ import { useId, useState } from "react";
 import { CheckoutButton } from "@/components/checkout-button";
 import { SeatSky } from "@/components/seat-sky";
 import { TimePicker } from "@/components/time-picker";
+import { UpiPay } from "@/components/upi-pay";
 import type { Service } from "@/lib/data/counselling";
 import { formatDateTime, formatPrice } from "@/lib/format";
 
-type Props = { service: Service; signedIn: boolean; paymentsReady: boolean };
+type Props = { service: Service; signedIn: boolean; paymentsReady: boolean; upiReady?: boolean };
 
-export function BookingPicker({ service, signedIn, paymentsReady }: Props) {
+export function BookingPicker({ service, signedIn, paymentsReady, upiReady = false }: Props) {
   const [slotId, setSlotId] = useState("");
   const [note, setNote] = useState("");
   const noteId = useId();
@@ -73,7 +74,7 @@ export function BookingPicker({ service, signedIn, paymentsReady }: Props) {
               <textarea id={noteId} className="input" rows={3} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} />
             </div>
           )}
-          {signedIn && !paymentsReady ? (
+          {signedIn && !paymentsReady && !upiReady ? (
             <p className="text-sm font-medium text-warn">Online payment isn’t available yet, so bookings are closed.</p>
           ) : !selected ? (
             <button type="button" disabled className="btn btn-primary w-full">{signedIn ? "Book" : "Log in to book"}</button>
@@ -81,9 +82,18 @@ export function BookingPicker({ service, signedIn, paymentsReady }: Props) {
             <Link href="/login?next=/counselling" className="btn btn-primary w-full">Log in to book</Link>
           ) : (
             <>
-              <CheckoutButton endpoint="/api/checkout/counselling" payload={{ slotId: selected.id, note }} className="btn btn-accent w-full">
-                {group ? "Reserve a seat" : "Book this time"} · {formatPrice(service.pricePaise)}
-              </CheckoutButton>
+              {paymentsReady ? (
+                <>
+                  <CheckoutButton endpoint="/api/checkout/counselling" payload={{ slotId: selected.id, note }} className="btn btn-accent w-full">
+                    {group ? "Reserve a seat" : "Book this time"} · {formatPrice(service.pricePaise)}
+                  </CheckoutButton>
+                  {upiReady && <UpiPay endpoint="/api/checkout/counselling" payload={{ slotId: selected.id, note }} />}
+                </>
+              ) : (
+                <UpiPay endpoint="/api/checkout/counselling" payload={{ slotId: selected.id, note }} primary>
+                  {group ? "Reserve a seat" : "Book this time"} by UPI · {formatPrice(service.pricePaise)}
+                </UpiPay>
+              )}
               <p className="hint">Your seat is held briefly while you pay, and confirmed once payment is verified.</p>
             </>
           )}

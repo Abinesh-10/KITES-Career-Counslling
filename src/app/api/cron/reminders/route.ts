@@ -1,5 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
+import { purgeOldProofs } from "@/lib/data/upi";
 import { sendReminders } from "@/lib/notify";
 
 export const dynamic = "force-dynamic";
@@ -16,7 +17,13 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Not allowed." }, { status: 401 });
   }
   try {
-    return NextResponse.json(await sendReminders());
+    const reminders = await sendReminders();
+    // the same daily visit also clears out old payment screenshots; a failure here must not hide the reminders
+    const proofsDeleted = await purgeOldProofs().catch((error) => {
+      console.error("Clearing old payment screenshots failed:", error instanceof Error ? error.message : error);
+      return null;
+    });
+    return NextResponse.json({ ...reminders, proofsDeleted });
   } catch (error) {
     console.error("Reminders failed:", error instanceof Error ? error.message : error);
     return NextResponse.json({ error: "Reminders failed." }, { status: 500 });

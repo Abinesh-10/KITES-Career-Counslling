@@ -4,10 +4,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CheckoutButton } from "@/components/checkout-button";
 import { Notice, ViewAllowance } from "@/components/ui";
+import { UpiPay } from "@/components/upi-pay";
 import { Thumbnail } from "@/components/video-list";
 import { getViewer } from "@/lib/auth";
 import { signedEmbedUrl } from "@/lib/bunny";
 import { getOwnedVideos, getVideoBySlug } from "@/lib/data/catalog";
+import { getUpiSettings } from "@/lib/data/upi";
 import { isAdminDbConfigured, isBunnyConfigured, isRazorpayConfigured } from "@/lib/env.server";
 import { formatDuration, formatPrice } from "@/lib/format";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -35,6 +37,7 @@ export default async function VideoPage({ params, searchParams }: Props) {
   if (!video) notFound();
 
   const viewer = await getViewer();
+  const upi = viewer ? await getUpiSettings() : null;
   const owned = viewer ? (await getOwnedVideos(viewer.id)).get(video.id) : undefined;
   const wantsPreview = (await searchParams).preview === "1" && video.previewEnabled;
   const preview = wantsPreview ? await previewUrl(video.id) : null;
@@ -104,9 +107,16 @@ export default async function VideoPage({ params, searchParams }: Props) {
                     </p>
                   </>
                 ) : isRazorpayConfigured() && isAdminDbConfigured() ? (
-                  <CheckoutButton endpoint="/api/checkout/video" payload={{ videoId: video.id }}>
-                    Purchase for {formatPrice(video.pricePaise)}
-                  </CheckoutButton>
+                  <div className="space-y-3">
+                    <CheckoutButton endpoint="/api/checkout/video" payload={{ videoId: video.id }}>
+                      Purchase for {formatPrice(video.pricePaise)}
+                    </CheckoutButton>
+                    {upi && <UpiPay endpoint="/api/checkout/video" payload={{ videoId: video.id }} />}
+                  </div>
+                ) : upi ? (
+                  <UpiPay endpoint="/api/checkout/video" payload={{ videoId: video.id }} primary>
+                    Purchase by UPI for {formatPrice(video.pricePaise)}
+                  </UpiPay>
                 ) : (
                   <Notice tone="warn">Online payment isn’t available yet.</Notice>
                 )}
