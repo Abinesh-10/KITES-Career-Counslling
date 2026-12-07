@@ -1,5 +1,7 @@
 # KITES Career Counselling
 
+[![Tests](https://github.com/Abinesh-10/KITES-Career-Counslling/actions/workflows/ci.yml/badge.svg)](https://github.com/Abinesh-10/KITES-Career-Counslling/actions/workflows/ci.yml)
+
 **Discover. Explore. Choose.** Public website, student portal, paid video
 programmes, counselling bookings, enquiries and an admin panel with a
 bookings calendar and download uploads.
@@ -7,9 +9,9 @@ bookings calendar and download uploads.
 Built with Next.js 16 (App Router), React, TypeScript, Tailwind CSS 4, Supabase
 (Postgres and Auth), Bunny Stream and Razorpay.
 
-> **Status:** not ready to launch. The database rules are tested locally, but
-> nothing has yet run against real Supabase, Bunny Stream, Razorpay or Google
-> accounts.
+> **Status:** in development, not ready to launch. Sign-in, the student and admin
+> pages, bookings and Google Calendar run against a test Supabase project. Real
+> payments (Razorpay), video playback (Bunny Stream) and email have not been run.
 > See [Test status](#test-status).
 
 ## Setup
@@ -55,6 +57,10 @@ real videos must be uploaded before the live site shows any.
 | `GOOGLE_CALENDAR_ID` | Optional. Google Calendar > the calendar's settings > Integrate calendar | No |
 | `GOOGLE_SERVICE_ACCOUNT_EMAIL` | Optional. `client_email` in the service account's JSON key | No |
 | `GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY` | Optional. `private_key` in the same file, on one line with its `\n` kept | **Yes** |
+| `RESEND_API_KEY` | Optional. Resend > API Keys. See [Email notifications](#email-notifications-optional) | **Yes** |
+| `ADMIN_NOTIFY_EMAIL` | Optional. Where the counsellor is emailed | No |
+| `EMAIL_FROM` | Optional. Sender address on a domain verified in Resend | No |
+| `CRON_SECRET` | Optional. A long random string that protects the reminder job | **Yes** |
 
 Never commit `.env.local`. `NEXT_PUBLIC_` values are built into the site, so
 rebuild after changing them.
@@ -70,6 +76,9 @@ rebuild after changing them.
    5. `supabase/migrations/0005_resource_storage.sql`: PDF bucket
    6. `supabase/migrations/0006_notes_timings_workbooks.sql`: counsellor notes, one-counsellor booking rule, workbooks only
    7. `supabase/migrations/0007_hold_limit_indexes.sql`: at most two other unpaid holds per student, plus indexes (removes nothing)
+   8. `supabase/migrations/0008_closed_periods.sql`: unavailable for part of a day
+   9. `supabase/migrations/0009_weekly_reschedule_email.sql`: weekly off times, student rescheduling, email records
+   10. `supabase/migrations/0010_parent_consent.sql`: age group and parent or guardian consent
 
 How access works:
 
@@ -267,17 +276,17 @@ An upload interrupted after the file is sent can leave an unlisted file in the
 
 **Product**
 
-- No emails, SMS or WhatsApp messages are sent for enquiries or bookings. Admins must check the panel. Sign-up and password emails come from Supabase.
+- Email is optional and sends nothing until it is set up. No SMS or WhatsApp messages are sent automatically: the admin pages open WhatsApp with a message ready to send.
 - No meeting links are generated. Admins type joining details into each slot.
-- Off days are whole days; *Unavailable for part of a day* blocks some hours on an otherwise open date (migration `0008`). Neither repeats weekly.
-- *Every week* repeats a whole weekday or some hours of it (for example lunch every weekday). It appears in Google as one repeating red event.
+- Off days are whole days; *Unavailable for part of a day* blocks some hours on an otherwise open date. *Every week* repeats a whole weekday or some hours of it (for example lunch every weekday), and appears in Google as one repeating red event.
 - Students can change their own session time up to the number of hours set in *Settings* (default 24, `0` turns it off), at most twice per session; the counsellor is emailed when they do.
 - When a day or some hours are closed over a booked session, *Admin > Calendar* lists it under **Students to look after**: pick a new free time, press **Move session**, then send the ready-made WhatsApp message. Sessions are never cancelled automatically.
-- The home page is the About page (`/about` redirects to it). The earlier home page is saved in `docs/previous-home-page.tsx.txt`. Page text is in the page files; the counsellor profile is in `src/content/site.ts`. Testimonials and featured videos are not shown on the current home page. Admin editing is Phase 2.
+- Videos are for signed-in students. Visitors see Explore Careers.
+- Page text is in the page files; the counsellor profile is in `src/content/site.ts`. Testimonials and featured videos are not shown on the current home page. Admin editing is Phase 2.
 - The supplied workbooks' wording, and the Designing text on Explore Careers, need the counsellor's review.
 - Branding is a temporary kite wordmark. Contact details are in `src/lib/brand.ts` and stay hidden while empty.
 - The privacy, terms and refund pages are **drafts**. They need client and legal approval.
-- The registration checkbox records a declaration of parental permission. It does not verify it.
+- Under-18s must give a parent or guardian's name, phone number and consent when registering. This **records** what was typed; it does not verify that a parent did it. Check what the law requires before launch.
 - Enquiries have a basic rate limit and a hidden spam field, but no CAPTCHA. One determined sender could use up the shared per-minute limit.
 - Times are shown in Indian Standard Time.
 
@@ -291,36 +300,33 @@ An upload interrupted after the file is sent can leave an unlisted file in the
 
 ## Test status
 
-**Verified locally**
+**Automatic checks.** Every push to `main` runs the type check, the tests and a
+production build on GitHub Actions (`.github/workflows/ci.yml`).
 
-- 93 automated tests. Database tests use PGlite (real Postgres) with stand-ins for Supabase's auth schema and roles. They cover viewing limits, payments, refunds, seat capacity, double booking, the one-counsellor rule, unpaid-hold limits, off days, notes privacy, enquiry limits and Row Level Security. Timings, calendar dates, building-mode safety and Google request signing are tested without contacting outside services.
-- Type check and production build.
+- Database tests use PGlite (real Postgres) with stand-ins for Supabase's auth schema and roles. They cover viewing limits, payments, refunds, seat capacity, double booking, the one-counsellor rule, unpaid-hold limits, off days, rescheduling, notes privacy, parent consent, enquiry limits and Row Level Security.
+- Timings, calendar dates, building-mode safety and Google request signing are tested without contacting outside services.
 
-**Checked against the test Supabase project** (1 December 2026)
+**Checked by hand against the test Supabase project** (December 2026)
 
-- Migrations 0001 to 0006 applied; the `public` schema matched the local files. The security advisor reported no errors.
-- Signed-out, cross-site and forged-cookie requests were refused. The Supabase secret key was not found in browser files, source or docs.
-- 14 public pages (production build) and the admin pages (development server, building-mode sign-in) opened at desktop and 390px widths with no browser errors, blocked resources or sideways scrolling, and passed basic checks for labels, names and headings. This is not a full accessibility audit.
-- `npm audit` reported no known vulnerabilities.
+- Signed-out, cross-site and forged-cookie requests were refused.
+- A student account went through sign-in, being refused the admin panel, the dashboard, and changing a session time. Its payments were **simulated** in the database.
+- Google Calendar shows off days.
 
 **Not yet tested: required before launch**
 
-- [ ] Apply migration 0007
-- [ ] Registration, email confirmation, login, wrong password, password reset, logout
-- [ ] Student dashboard, payment result and admin pages with real bookings, purchases and notes
-- [ ] A signed-in student is blocked from the admin panel
-- [ ] Saving: notes, opening timings, services, workbook upload, hide and delete; refuse a non-PDF and a file over 15 MB
+- [ ] Apply any migration the live project does not have yet
+- [ ] Registration (adult and under 18), email confirmation, password reset
 - [ ] Bunny: upload, interrupted upload, processing status, preview, signed playback, direct access refused
 - [ ] Player: progress, resume, completion, second view, third refused, offline, two devices
 - [ ] Razorpay test mode: success, failure, cancellation, webhook delivery and redelivery, refund. **Watch the browser console for Content Security Policy blocks**: checkout itself has not run under the policy
 - [ ] Counselling: both types, full group, two people taking the last seat **at the same moment** (PGlite cannot test true concurrency)
-- [ ] Enquiry submission and admin handling
-- [ ] Google Calendar: connect, book, cancel, reschedule, refund, busy-time blocking, **Sync now**
+- [ ] Email: enquiry, confirmation, reschedule and reminder
 - [ ] Real Android and iPhone devices, keyboard-only use, screen reader
 - [ ] Rate-limit settings suitable for the host
 
+## Deploying
 
-1. Push the project to a private Git repository and import it into Vercel (or another Node host).
+1. Import the repository into Vercel (or another Node host).
 2. Add the environment variables. Set `NEXT_PUBLIC_SITE_URL` to the live domain.
 3. Update the Supabase Site URL, Bunny allowed domains and Razorpay webhook address.
 4. Complete the test checklist in test mode, **then** switch to Razorpay live keys and a live webhook.
