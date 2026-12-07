@@ -80,7 +80,7 @@ rebuild after changing them.
    9. `supabase/migrations/0009_weekly_reschedule_email.sql`: weekly off times, student rescheduling, email records
    10. `supabase/migrations/0010_parent_consent.sql`: age group and parent or guardian consent
    11. `supabase/migrations/0011_manual_upi.sql`: backup payment straight to a UPI ID, checked by hand
-   12. `supabase/migrations/0013_time_requests.sql`: students asking for a time that isn't listed (run 0012 first if you use payment proofs)
+   13. `supabase/migrations/0013_time_requests.sql`: students asking for a time that isn't listed
    12. `supabase/migrations/0012_payment_proofs_bucket.sql`: private bucket for payment screenshots
 
 How access works:
