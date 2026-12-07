@@ -1,0 +1,9 @@
+# Backup host. The main host is Vercel (see vercel.json); use this if Vercel is unavailable.
+# Netlify detects Next.js by itself. Its functions run in Ohio by default, which is slower
+# for a Supabase project in Mumbai, so treat this as a fallback, not the main host.
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
