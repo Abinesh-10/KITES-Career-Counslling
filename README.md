@@ -79,6 +79,8 @@ rebuild after changing them.
    8. `supabase/migrations/0008_closed_periods.sql`: unavailable for part of a day
    9. `supabase/migrations/0009_weekly_reschedule_email.sql`: weekly off times, student rescheduling, email records
    10. `supabase/migrations/0010_parent_consent.sql`: age group and parent or guardian consent
+   11. `supabase/migrations/0011_manual_upi.sql`: backup payment straight to a UPI ID, checked by hand
+   12. `supabase/migrations/0012_payment_proofs_bucket.sql`: private bucket for payment screenshots
 
 How access works:
 
@@ -180,6 +182,25 @@ confirms the money was captured, or receives a signed webhook. Repeated
 notifications are harmless. If money arrives but the order cannot be completed
 (already owned, or the seat has gone), it is marked **Refund due**. Issue refunds
 in the Razorpay dashboard; a **full** refund withdraws access.
+
+## Backup payment by UPI
+
+If Razorpay is unavailable, students can pay straight to the counsellor's UPI ID.
+It is **off until you add a UPI ID** in *Admin > Settings*.
+
+1. The student sees a QR code, the UPI ID and a "KITES-XXXXXXXX" reference. They pay the exact amount.
+2. They enter the 12-digit **UTR** from their UPI app and attach a screenshot.
+3. The claim appears in *Admin > Revenue > UPI payments* (and by email, if email is set up).
+4. The admin finds the **same UTR and amount in the bank or UPI app**, then presses **Approve** (or **Reject** with a reason the student sees).
+
+Approving runs the same step as a Razorpay payment, so the video unlocks or the seat is confirmed in the same way. Notes:
+
+- Screenshots can be edited. The check is the bank record, not the picture.
+- One UTR can back one live claim, and a student can have five waiting at most.
+- A counselling seat is held for up to 24 hours while a claim waits, and for one hour after a rejection.
+- Screenshots live in a private bucket, are shown to admins through links that last ten minutes, and are deleted 90 days after a claim is checked (by the daily reminder job).
+- Refunds for UPI payments are paid back by hand. If the item became unavailable, the claim shows **Refund due**.
+- Use a business account's UPI ID. A personal ID that receives many payments can be flagged by the bank.
 
 ## Calendar and off days
 
@@ -318,6 +339,7 @@ production build on GitHub Actions (`.github/workflows/ci.yml`).
 - [ ] Registration (adult and under 18), email confirmation, password reset
 - [ ] Bunny: upload, interrupted upload, processing status, preview, signed playback, direct access refused
 - [ ] Player: progress, resume, completion, second view, third refused, offline, two devices
+- [ ] UPI backup: set a test UPI ID, pay it from a real UPI app, send the UTR and a screenshot, approve and reject from the admin page, check the QR code opens a UPI app on Android and iPhone
 - [ ] Razorpay test mode: success, failure, cancellation, webhook delivery and redelivery, refund. **Watch the browser console for Content Security Policy blocks**: checkout itself has not run under the policy
 - [ ] Counselling: both types, full group, two people taking the last seat **at the same moment** (PGlite cannot test true concurrency)
 - [ ] Email: enquiry, confirmation, reschedule and reminder
@@ -332,9 +354,13 @@ production build on GitHub Actions (`.github/workflows/ci.yml`).
 4. Complete the test checklist in test mode, **then** switch to Razorpay live keys and a live webhook.
 5. Add the sitemap (`/sitemap.xml`) to Google Search Console. No analytics or advertising trackers are installed.
 
-Vercel's free Hobby plan is for non-commercial use, so budget for a paid plan or
-another host. Check Supabase plan limits (backups and pausing of inactive free
-projects) before relying on a free tier.
+Vercel's free Hobby plan is for non-commercial use, so move to a paid plan (Pro)
+before real payments start, or use another host. `vercel.json` sets the server
+region to Mumbai (`bom1`), next to the Supabase project, and schedules the daily
+reminder job. `netlify.toml` and `netlify/functions/reminders.mjs` are a backup
+for Netlify, which is slower for this project because its servers default to
+Ohio. Check Supabase plan limits (backups and pausing of inactive free projects)
+before relying on a free tier.
 
 ## Project layout
 
