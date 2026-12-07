@@ -109,6 +109,7 @@ beforeAll(async () => {
   await db.exec(readFileSync("supabase/migrations/0007_hold_limit_indexes.sql", "utf8"));
   await db.exec(readFileSync("supabase/migrations/0008_closed_periods.sql", "utf8"));
   await db.exec(readFileSync("supabase/migrations/0009_weekly_reschedule_email.sql", "utf8"));
+  await db.exec(readFileSync("supabase/migrations/0010_parent_consent.sql", "utf8"));
 }, 60_000);
 
 describe("accounts", () => {
@@ -933,5 +934,22 @@ describe("unpaid holds", () => {
     } finally {
       await db.exec("reset role");
     }
+  });
+});
+
+describe("parent consent", () => {
+  const read = (id: string) => one<{ age_group: string | null; parent_name: string; parent_phone: string; consented: boolean }>(
+    "select age_group, parent_name, parent_phone, parent_consent_at is not null consented from public.profiles where id=$1", [id]);
+
+  it("records the parent for a student under 18", async () => {
+    const id = await newStudent({ age_group: "minor", parent_name: "A Parent", parent_phone: "9800000000", parent_consent: true });
+    expect(await read(id)).toEqual({ age_group: "minor", parent_name: "A Parent", parent_phone: "9800000000", consented: true });
+  });
+
+  it("keeps no parent details for adults, and ignores unknown values", async () => {
+    const adult = await newStudent({ age_group: "adult", parent_name: "X", parent_phone: "9800000000", parent_consent: true });
+    expect(await read(adult)).toEqual({ age_group: "adult", parent_name: "", parent_phone: "", consented: false });
+    expect(await read(await newStudent({ age_group: "toddler" }))).toEqual({ age_group: null, parent_name: "", parent_phone: "", consented: false });
+    expect((await read(await newStudent())).age_group).toBeNull();
   });
 });
