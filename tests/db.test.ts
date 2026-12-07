@@ -110,6 +110,7 @@ beforeAll(async () => {
   await db.exec(readFileSync("supabase/migrations/0008_closed_periods.sql", "utf8"));
   await db.exec(readFileSync("supabase/migrations/0009_weekly_reschedule_email.sql", "utf8"));
   await db.exec(readFileSync("supabase/migrations/0010_parent_consent.sql", "utf8"));
+  await db.exec(readFileSync("supabase/migrations/0011_manual_upi.sql", "utf8"));
 }, 60_000);
 
 describe("accounts", () => {
@@ -951,5 +952,195 @@ describe("parent consent", () => {
     expect(await read(adult)).toEqual({ age_group: "adult", parent_name: "", parent_phone: "", consented: false });
     expect(await read(await newStudent({ age_group: "toddler" }))).toEqual({ age_group: null, parent_name: "", parent_phone: "", consented: false });
     expect((await read(await newStudent())).age_group).toBeNull();
+  });
+});
+
+describe("manual UPI payments", () => {
+  let sequence = 100_000_000_000;
+  const nextUtr = () => String(++sequence);
+
+  async function upiVideoPayment(user: string, video: string, amount = 19900) {
+    const order = `upi_${randomUUID().replaceAll("-", "")}`;
+    const row = await one<{ id: string }>(
+      `insert into public.payments (user_id, kind, video_id, description, amount_paise, razorpay_order_id, method)
+       values ($1, 'video', $2, 'Video', $3, $4, 'upi_manual') returning id`,
+      [user, video, amount, order],
+    );
+    return { id: row.id, order };
+  }
+  const submit = (user: string, payment: string, utr = nextUtr()) =>
+    rpc("submit_upi_claim($1, $2, $3, $4)", [user, payment, utr, `${user}/proof.jpg`]);
+  const review = (claim: string, admin: string, approve: boolean, reason = "") =>
+    rpc("review_upi_claim($1, $2, $3, $4)", [claim, admin, approve, reason]);
+  const paymentRow = (id: string) =>
+    one<{ status: string; razorpay_payment_id: string | null }>("select status, razorpay_payment_id from public.payments where id=$1", [id]);
+
+  it("unlocks the video only when an admin approves the claim", async () => {
+    const [student, admin] = [await newStudent(), await newStudent()];
+    const video = await newVideo();
+    const payment = await upiVideoPayment(student, video);
+
+    const utr = nextUtr();
+    const sent = await submit(student, payment.id, utr);
+    expect(sent.result).toBe("submitted");
+    expect((await paymentRow(payment.id)).status).toBe("pending");
+    expect((await one<{ n: number }>("select count(*)::int n from public.purchases where user_id=$1", [student])).n).toBe(0);
+
+    const done = await review(sent.claim_id, admin, true);
+    expect(done).toMatchObject({ result: "fulfilled", order_id: payment.order });
+    expect(await paymentRow(payment.id)).toEqual({ status: "paid", razorpay_payment_id: `upi_${utr}` });
+    expect((await one<{ n: number }>("select count(*)::int n from public.purchases where user_id=$1 and video_id=$2", [student, video])).n).toBe(1);
+    const claim = await one<{ status: string; outcome: string; reviewed_by: string }>("select status, outcome, reviewed_by from public.upi_claims where id=$1", [sent.claim_id]);
+    expect(claim).toEqual({ status: "approved", outcome: "fulfilled", reviewed_by: admin });
+    expect((await review(sent.claim_id, admin, true)).result).toBe("already_reviewed");
+  });
+
+  it("refuses a reference number that is not 12 digits", async () => {
+    const student = await newStudent();
+    const payment = await upiVideoPayment(student, await newVideo());
+    for (const utr of ["12345", "12345678901a", "1234567890123", ""]) {
+      await expect(submit(student, payment.id, utr), utr).rejects.toThrow();
+    }
+  });
+
+  it("lets one reference number back only one live claim", async () => {
+    const [a, b, admin] = [await newStudent(), await newStudent(), await newStudent()];
+    const [first, second] = [await upiVideoPayment(a, await newVideo()), await upiVideoPayment(b, await newVideo())];
+    const utr = nextUtr();
+    const claim = await submit(a, first.id, utr);
+    expect((await submit(b, second.id, utr)).result).toBe("utr_used");
+    expect((await paymentRow(second.id)).status).toBe("created");
+    // once rejected, the number is free again
+    await review(claim.claim_id, admin, false, "Not found");
+    expect((await submit(b, second.id, utr)).result).toBe("submitted");
+  });
+
+  it("returns a rejected payment to unpaid so the student can send the right details", async () => {
+    const [student, admin] = [await newStudent(), await newStudent()];
+    const payment = await upiVideoPayment(student, await newVideo());
+    const wrong = await submit(student, payment.id);
+    expect((await submit(student, payment.id)).result).toBe("already_pending");
+    expect(await review(wrong.claim_id, admin, false, "Amount does not match")).toMatchObject({ result: "rejected" });
+    expect((await paymentRow(payment.id)).status).toBe("created");
+    const reason = await one<{ reject_reason: string; status: string }>("select reject_reason, status from public.upi_claims where id=$1", [wrong.claim_id]);
+    expect(reason).toEqual({ reject_reason: "Amount does not match", status: "rejected" });
+    const again = await submit(student, payment.id);
+    expect(again.result).toBe("submitted");
+    expect((await review(again.claim_id, admin, true)).result).toBe("fulfilled");
+  });
+
+  it("limits waiting claims per student and ignores other people's or card payments", async () => {
+    const [student, other] = [await newStudent(), await newStudent()];
+    for (let i = 0; i < 5; i++) expect((await submit(student, (await upiVideoPayment(student, await newVideo())).id)).result).toBe("submitted");
+    expect((await submit(student, (await upiVideoPayment(student, await newVideo())).id)).result).toBe("too_many");
+
+    const mine = await upiVideoPayment(other, await newVideo());
+    expect((await submit(student, mine.id)).result).toBe("not_found");
+    const card = await videoOrder(other, await newVideo());
+    const cardId = (await one<{ id: string }>("select id from public.payments where razorpay_order_id=$1", [card])).id;
+    expect((await submit(other, cardId)).result).toBe("not_found");
+  });
+
+  it("does not claim a payment that is already paid", async () => {
+    const [student, admin] = [await newStudent(), await newStudent()];
+    const payment = await upiVideoPayment(student, await newVideo());
+    await review((await submit(student, payment.id)).claim_id, admin, true);
+    expect((await submit(student, payment.id)).result).toBe("not_open");
+  });
+
+  describe("counselling seats", () => {
+    let sequence2 = 0;
+    async function newSlot() {
+      const service = await one<{ id: string }>(
+        `insert into public.counselling_services (type, title, price_paise, duration_minutes, default_capacity)
+         values ('individual', 'Session', 50000, 45, 1) returning id`,
+      );
+      const hours = 200 + ++sequence2 * 3;
+      return (await one<{ id: string }>(
+        `insert into public.counselling_slots (service_id, starts_at, ends_at, capacity)
+         values ($1, now() + make_interval(hours => $2::int), now() + make_interval(hours => $2::int, mins => 45), 1) returning id`,
+        [service.id, hours],
+      )).id;
+    }
+    const hold = (user: string, slot: string) => rpc("hold_booking($1, $2, '')", [user, slot]);
+    async function upiBookingPayment(user: string, booking: string) {
+      const order = `upi_${randomUUID().replaceAll("-", "")}`;
+      const row = await one<{ id: string }>(
+        `insert into public.payments (user_id, kind, booking_id, description, amount_paise, razorpay_order_id, method)
+         values ($1, 'counselling', $2, 'Session', 50000, $3, 'upi_manual') returning id`,
+        [user, booking, order],
+      );
+      return row.id;
+    }
+    const booking = (id: string) =>
+      one<{ status: string; held_hours: number | null }>(
+        "select status, round(extract(epoch from hold_expires_at - now()) / 3600)::int held_hours from public.counselling_bookings where id=$1", [id]);
+
+    it("keeps the seat while the claim waits, then confirms it on approval", async () => {
+      const [a, b, admin] = [await newStudent(), await newStudent(), await newStudent()];
+      const slot = await newSlot();
+      const held = await hold(a, slot);
+      const payment = await upiBookingPayment(a, held.booking_id);
+      const sent = await submit(a, payment);
+      expect(sent.result).toBe("submitted");
+      expect(await booking(held.booking_id)).toEqual({ status: "held", held_hours: 24 });
+      expect((await hold(b, slot)).result).toBe("full");
+      expect((await review(sent.claim_id, admin, true)).result).toBe("fulfilled");
+      expect((await booking(held.booking_id)).status).toBe("confirmed");
+    });
+
+    it("shortens the hold after a rejection", async () => {
+      const [a, admin] = [await newStudent(), await newStudent()];
+      const held = await hold(a, await newSlot());
+      const sent = await submit(a, await upiBookingPayment(a, held.booking_id));
+      await review(sent.claim_id, admin, false, "No money received");
+      expect(await booking(held.booking_id)).toEqual({ status: "held", held_hours: 1 });
+    });
+
+    it("asks for a refund when the seat went to someone else while the hold had lapsed", async () => {
+      const [a, b, admin] = [await newStudent(), await newStudent(), await newStudent()];
+      const slot = await newSlot();
+      const held = await hold(a, slot);
+      await db.query("update public.counselling_bookings set hold_expires_at = now() - interval '1 minute' where id=$1", [held.booking_id]);
+      const payment = await upiBookingPayment(a, held.booking_id);
+      const sent = await submit(a, payment);
+      // the lapsed hold is not extended, so another student can take the seat
+      expect((await hold(b, slot)).result).toBe("held");
+      expect((await review(sent.claim_id, admin, true)).result).toBe("needs_refund");
+      expect((await paymentRow(payment)).status).toBe("needs_refund");
+    });
+  });
+
+  describe("privacy", () => {
+    async function as<T>(user: string, run: () => Promise<T>) {
+      await db.query("select set_config('request.jwt.claim.sub', $1, false)", [user]);
+      await db.exec("set role authenticated");
+      try {
+        return await run();
+      } finally {
+        await db.exec("reset role");
+      }
+    }
+
+    it("shows students only their own claims, and never the screenshot path", async () => {
+      const [a, b] = [await newStudent(), await newStudent()];
+      await submit(a, (await upiVideoPayment(a, await newVideo())).id);
+      expect((await as(b, () => db.query("select id from public.upi_claims"))).rows.length).toBe(0);
+      expect((await as(a, () => db.query("select id, status from public.upi_claims"))).rows.length).toBe(1);
+      await expect(as(a, () => db.query("select proof_path from public.upi_claims")), "proof_path").rejects.toThrow("permission denied");
+      for (const sql of ["update public.upi_claims set status = 'approved'", "delete from public.upi_claims", "update public.app_settings set upi_id = 'x@y'"]) {
+        await expect(as(a, () => db.query(sql)), sql).rejects.toThrow("permission denied");
+      }
+    });
+
+    it("does not let browser roles send or review claims", async () => {
+      const a = await newStudent();
+      for (const call of [
+        `submit_upi_claim('${a}', gen_random_uuid(), '123456789012', 'x')`,
+        `review_upi_claim(gen_random_uuid(), '${a}', true, '')`,
+      ]) {
+        await expect(as(a, () => db.query(`select public.${call}`)), call).rejects.toThrow("permission denied");
+      }
+    });
   });
 });
