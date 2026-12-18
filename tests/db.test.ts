@@ -112,6 +112,7 @@ beforeAll(async () => {
   await db.exec(readFileSync("supabase/migrations/0010_parent_consent.sql", "utf8"));
   await db.exec(readFileSync("supabase/migrations/0011_manual_upi.sql", "utf8"));
   await db.exec(readFileSync("supabase/migrations/0013_time_requests.sql", "utf8"));
+  await db.exec(readFileSync("supabase/migrations/0014_hold_and_booking_fixes.sql", "utf8"));
 }, 60_000);
 
 describe("accounts", () => {
@@ -998,6 +999,53 @@ describe("time requests", () => {
     expect((await approve(group.id)).result).toBe("unavailable");
   });
 
+  it("keeps the 48-hour hold when the student presses Pay, and says the real reason when busy", async () => {
+    const user = await newStudent();
+    const svc = await service();
+    const req = await ask(user, svc);
+    const r = await approve(req.id);
+    await rpc("hold_booking($1, $2, '')", [user, r.slot_id]); // what clicking Pay does
+    const hours = await one<{ h: number }>("select round(extract(epoch from hold_expires_at - now()) / 3600)::int as h from public.counselling_bookings where id=$1", [r.booking_id]);
+    expect(hours.h).toBe(48);
+    // another service, same time, while the first student holds it: the counsellor is busy
+    const startsAt = (await one<{ s: string }>("select starts_at::text as s from public.time_requests where id=$1", [req.id])).s;
+    const other = await ask(await newStudent(), await service(), startsAt);
+    expect((await approve(other.id)).result).toBe("busy");
+  });
+
+  it("keeps a UPI payer's seat when the short hold ran out, unless someone else took it", async () => {
+    const svc = await service();
+    const mkClaim = async (user: string, slot: string, utr: string) => {
+      const held = await rpc("hold_booking($1, $2, '')", [user, slot]);
+      const order = `order_${randomUUID()}`;
+      const paymentId = (await one<{ id: string }>(
+        `insert into public.payments (user_id, kind, booking_id, description, amount_paise, razorpay_order_id, method)
+         values ($1, 'counselling', $2, 'Session', 50000, $3, 'upi_manual') returning id`, [user, held.booking_id, order])).id;
+      return { held, paymentId };
+    };
+    const slotFor = async () => {
+      const req = await ask(await newStudent(), svc);
+      const r = await approve(req.id);
+      await db.query("update public.counselling_bookings set status='cancelled', hold_expires_at=null where id=$1", [r.booking_id]);
+      return r.slot_id as string;
+    };
+    // seat still free: the lapsed hold is revived
+    const a = await newStudent();
+    const slotA = await slotFor();
+    const ca = await mkClaim(a, slotA, "111111111111");
+    await db.query("update public.counselling_bookings set hold_expires_at = now() - interval '1 min' where id=$1", [ca.held.booking_id]);
+    expect((await rpc("submit_upi_claim($1, $2, '111111111111', 'p.png')", [a, ca.paymentId])).result).toBe("submitted");
+    expect((await one<{ status: string }>("select status from public.counselling_bookings where id=$1", [ca.held.booking_id])).status).toBe("held");
+    // seat taken by someone else meanwhile: not revived
+    const b = await newStudent();
+    const slotB = await slotFor();
+    const cb = await mkClaim(b, slotB, "222222222222");
+    await db.query("update public.counselling_bookings set hold_expires_at = now() - interval '1 min' where id=$1", [cb.held.booking_id]);
+    expect((await rpc("hold_booking($1, $2, '')", [await newStudent(), slotB])).result).toBe("held");
+    expect((await rpc("submit_upi_claim($1, $2, '222222222222', 'p.png')", [b, cb.paymentId])).result).toBe("submitted");
+    expect((await one<{ status: string }>("select status from public.counselling_bookings where id=$1", [cb.held.booking_id])).status).toBe("expired");
+  });
+
   it("is closed to browser roles", async () => {
     await db.exec("set role authenticated");
     try {
@@ -1168,15 +1216,27 @@ describe("manual UPI payments", () => {
       expect(await booking(held.booking_id)).toEqual({ status: "held", held_hours: 1 });
     });
 
-    it("asks for a refund when the seat went to someone else while the hold had lapsed", async () => {
+    it("keeps the seat when the hold lapsed while paying but nobody else has taken it", async () => {
       const [a, b, admin] = [await newStudent(), await newStudent(), await newStudent()];
       const slot = await newSlot();
       const held = await hold(a, slot);
       await db.query("update public.counselling_bookings set hold_expires_at = now() - interval '1 minute' where id=$1", [held.booking_id]);
       const payment = await upiBookingPayment(a, held.booking_id);
       const sent = await submit(a, payment);
-      // the lapsed hold is not extended, so another student can take the seat
+      expect(await booking(held.booking_id)).toEqual({ status: "held", held_hours: 24 });
+      expect((await hold(b, slot)).result).toBe("full");
+      expect((await review(sent.claim_id, admin, true)).result).toBe("fulfilled");
+    });
+
+    it("asks for a refund when the seat went to someone else while the hold had lapsed", async () => {
+      const [a, b, admin] = [await newStudent(), await newStudent(), await newStudent()];
+      const slot = await newSlot();
+      const held = await hold(a, slot);
+      await db.query("update public.counselling_bookings set hold_expires_at = now() - interval '1 minute' where id=$1", [held.booking_id]);
+      const payment = await upiBookingPayment(a, held.booking_id);
+      // another student takes the free seat before the claim arrives
       expect((await hold(b, slot)).result).toBe("held");
+      const sent = await submit(a, payment);
       expect((await review(sent.claim_id, admin, true)).result).toBe("needs_refund");
       expect((await paymentRow(payment)).status).toBe("needs_refund");
     });

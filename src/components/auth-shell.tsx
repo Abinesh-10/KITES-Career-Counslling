@@ -23,7 +23,7 @@ export function AuthShell({
             {brand.supportingLine}
           </p>
         </div>
-        <p className="text-xs text-white/50">© {new Date().getFullYear()} {brand.fullName}</p>
+        <p className="text-xs text-white/70">© {new Date().getFullYear()} {brand.fullName}</p>
       </aside>
       <main id="main" className="flex flex-col px-5 py-8 sm:px-10 lg:justify-center">
         <div className="mb-10 lg:hidden"><BrandMark /></div>

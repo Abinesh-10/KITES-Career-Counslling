@@ -126,7 +126,8 @@ export async function getTimeRequests(userId: string): Promise<TimeRequestRecord
   const since = new Date(Date.now() - 14 * 86_400_000).toISOString();
   const { data, error } = await db.from("time_requests")
     .select("id, status, starts_at, student_note, admin_reply, service_id, slot_id, service:counselling_services!inner(title, price_paise, duration_minutes)")
-    .eq("user_id", userId).in("status", ["pending", "approved", "declined"]).gte("created_at", since)
+    // a waiting request is always shown, so the student can cancel it, however old it is
+    .eq("user_id", userId).in("status", ["pending", "approved", "declined"]).or(`status.eq.pending,created_at.gte.${since}`)
     .order("created_at", { ascending: false }).limit(20);
   // before the time_requests migration is applied, the page just carries on without them
   if (error) { console.error("getTimeRequests failed", error.message); return []; }

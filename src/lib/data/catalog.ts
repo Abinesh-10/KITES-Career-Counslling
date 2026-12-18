@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { SAMPLE_VIDEOS } from "@/lib/data/samples";
 import { isSupabaseConfigured, publicEnv } from "@/lib/env";
 import { createClient } from "@/lib/supabase/server";
@@ -69,13 +70,14 @@ export async function listVideos(
   return { videos: data.map(toVideo), error: false };
 }
 
-export async function getVideoBySlug(slug: string): Promise<VideoSummary | null> {
+// cached for the request, so the page title and the page itself share one query
+export const getVideoBySlug = cache(async (slug: string): Promise<VideoSummary | null> => {
   if (!isSupabaseConfigured) return SAMPLE_VIDEOS.find((v) => v.slug === slug) ?? null;
   const supabase = await createClient();
   const { data, error } = await supabase.from("videos").select(VIDEO_COLUMNS).eq("slug", slug).maybeSingle();
   if (error) throw new Error("Could not load this video.");
   return data ? toVideo(data) : null;
-}
+});
 
 /** For each video the student owns: how many completed views remain. */
 export async function getOwnedVideos(userId: string) {

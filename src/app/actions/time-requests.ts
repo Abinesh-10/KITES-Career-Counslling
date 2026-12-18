@@ -54,7 +54,7 @@ export async function requestTime(_: ActionState, form: FormData): Promise<Actio
   if (overlapsOwnBooking((mine ?? []) as HeldOrBooked[], startsAt, endsAt)) return { ok: false, message: "You already have a session at or around that time. Check My bookings, or choose another time.", errors: { day: "Already booked." } };
 
   const { count } = await db.from("time_requests").select("id", { count: "exact", head: true })
-    .eq("user_id", viewer.id).eq("status", "pending");
+    .eq("user_id", viewer.id).eq("status", "pending").gt("starts_at", new Date().toISOString());
   if ((count ?? 0) >= REQUEST_MAX_PENDING) {
     return { ok: false, message: `You already have ${REQUEST_MAX_PENDING} requests waiting. Please wait for an answer, or cancel one in My bookings.` };
   }

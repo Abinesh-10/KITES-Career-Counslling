@@ -1,7 +1,8 @@
 import { createVerify, generateKeyPairSync } from "node:crypto";
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { dayRange, eventId, isDay, isMonth, istDay, monthGrid, isClosed, istClock, istWeekday, nextWeekday, offDayEvent, offDayEventId, periodEvent, studentWhatsApp, weeklyEvent, weeklyEventId, serviceAccountAssertion, shiftMonth, slotEvent } from "../src/lib/calendar-core";
+import { dayRange, eventId, isDay, isMonth, istDay, monthGrid, isClosed, istClock, istWeekday, nextWeekday, offDayEvent, offDayEventId, periodEvent, studentWhatsApp, weeklyEvent, weeklyEventId, shiftMonth, slotEvent } from "../src/lib/calendar-core";
+import { serviceAccountAssertion } from "../src/lib/google-assertion";
 import { DEFAULT_RESOURCES, isPdf, resourceUrl } from "../src/lib/resources";
 
 describe("calendar days", () => {

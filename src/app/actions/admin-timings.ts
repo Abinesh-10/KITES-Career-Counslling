@@ -7,6 +7,7 @@ import { allRows } from "@/lib/all-rows";
 import { requireAdmin } from "@/lib/auth";
 import { addDays, dayRange, dayStart, isDay, istDay } from "@/lib/calendar-core";
 import { parseForm, uuidField, type ActionState } from "@/lib/forms";
+import { getClosures } from "@/lib/data/availability";
 import { busyTimes } from "@/lib/google-calendar";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { DAY_END_HOUR, DAY_START_HOUR, planTimes } from "@/lib/timings";
@@ -45,22 +46,24 @@ export async function openTimes(_: ActionState, form: FormData): Promise<ActionS
 
   const rangeStart = dayStart(data.from).toISOString();
   const rangeEnd = dayStart(addDays(data.to, 1)).toISOString();
-  const [off, existing, busy] = await Promise.all([
-    db.from("closed_days").select("day").gte("day", data.from).lte("day", data.to),
+  const [closures, existing, busy] = await Promise.all([
+    getClosures(db),
     allRows<{ starts_at: string; ends_at: string }>((a, b) => db.from("counselling_slots")
       .select("starts_at, ends_at").eq("service_id", data.serviceId).eq("status", "open")
       .lt("starts_at", rangeEnd).gt("ends_at", rangeStart).order("starts_at").range(a, b)),
     // null means Google isn't connected or couldn't be reached
     busyTimes(rangeStart, rangeEnd),
   ]);
-  if (off.error || existing.error) return fail("Nothing was added. Please try again.");
+  if (existing.error) return fail("Nothing was added. Please try again.");
 
-  const closed = new Set(off.data.map((row) => row.day as string));
-  const planned = planTimes({
+  // off days, unavailable hours and weekly closures all count, the same as when a student books
+  const closed = new Set(closures.offDays.map((row) => row.day).filter((day) => day >= data.from && day <= data.to));
+  const wanted = planTimes({
     days: days.filter((day) => !closed.has(day)),
     fromHour: data.fromHour, toHour: data.toHour, minutes: service.data.duration_minutes,
     taken: [...existing.data.map((s) => ({ start: s.starts_at, end: s.ends_at })), ...(busy ?? [])],
   });
+  const planned = wanted.filter((t) => !closures.closed({ startsAt: t.startsAt, endsAt: t.endsAt }));
   const skippedOff = closed.size ? ` ${closed.size} off ${closed.size === 1 ? "day was" : "days were"} skipped.` : "";
   if (!planned.length) return { ok: false, message: `No new times to add: they already exist, or are past, off or busy.${skippedOff}`, values };
 

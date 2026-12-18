@@ -1,5 +1,6 @@
 import "server-only";
-import { eventId, istDay, nextWeekday, offDayEvent, offDayEventId, periodEvent, periodEventId, serviceAccountAssertion, weeklyEvent, weeklyEventId, slotEvent, type Interval } from "@/lib/calendar-core";
+import { eventId, istDay, nextWeekday, offDayEvent, offDayEventId, periodEvent, periodEventId, weeklyEvent, weeklyEventId, slotEvent, type Interval } from "@/lib/calendar-core";
+import { serviceAccountAssertion } from "@/lib/google-assertion";
 import { publicEnv } from "@/lib/env";
 import { isGoogleCalendarConfigured, serverEnv } from "@/lib/env.server";
 import { createAdminClient } from "@/lib/supabase/admin";

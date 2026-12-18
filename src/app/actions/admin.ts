@@ -196,14 +196,27 @@ export async function cancelBooking(_: ActionState, form: FormData): Promise<Act
   await requireAdmin();
   const bookingId = uuidField.safeParse(form.get("bookingId"));
   if (!bookingId.success) return fail("Invalid booking.");
-  const { data, error } = await createAdminClient()
+  const db = createAdminClient();
+  // a confirmed session was paid for; a held one was never paid, so nobody needs telling or refunding
+  const before = await db.from("counselling_bookings").select("status").eq("id", bookingId.data).maybeSingle();
+  const wasConfirmed = before.data?.status === "confirmed";
+  const { data, error } = await db
     .from("counselling_bookings")
     .update({ status: "cancelled", cancelled_at: new Date().toISOString(), hold_expires_at: null })
     .eq("id", bookingId.data).in("status", ["confirmed", "held"]).select("slot_id");
   if (error || !data.length) return fail("This booking can’t be cancelled.");
+  let refundDue = false;
+  if (wasConfirmed) {
+    const refund = await db.from("payments")
+      .update({ status: "needs_refund", failure_reason: "Session cancelled by KITES" })
+      .eq("booking_id", bookingId.data).eq("status", "paid").select("id");
+    refundDue = Boolean(refund.data?.length);
+  }
   after(() => syncSlots(data.map((b) => b.slot_id)));
-  after(() => notifySessionCancelled(bookingId.data));
-  return done("Booking cancelled. If a refund is due, issue it in the Razorpay dashboard.");
+  if (wasConfirmed) after(() => notifySessionCancelled(bookingId.data));
+  return done(refundDue
+    ? "Booking cancelled. It is listed under Revenue, Refund due."
+    : "Booking cancelled.");
 }
 
 const RESCHEDULE_ERRORS: Record<string, string> = {

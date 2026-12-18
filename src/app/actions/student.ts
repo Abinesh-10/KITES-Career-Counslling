@@ -45,11 +45,18 @@ export async function studentMoveSession(_: ActionState, form: FormData): Promis
     return { ok: false, message: "You have already changed this session’s time. Please contact KITES to change it again." };
   }
 
-  const { data, error } = await db.rpc("reschedule_booking", { p_booking_id: row.id, p_new_slot_id: parsed.data.slotId });
-  if (error) return { ok: false, message: "Your session couldn’t be moved. Please try again." };
-  if (data.result !== "ok") return { ok: false, message: ERRORS[data.result] ?? "Your session couldn’t be moved." };
+  // count the move first, only if nobody else changed the count meanwhile, so two quick taps cannot get past the limit
+  const used = row.student_reschedules as number;
+  const counted = await db.from("counselling_bookings").update({ student_reschedules: used + 1 })
+    .eq("id", row.id).eq("student_reschedules", used).select("id");
+  if (counted.error || !counted.data?.length) return { ok: false, message: "Your session is already being changed. Please check My bookings." };
+  const undo = () => db.from("counselling_bookings").update({ student_reschedules: used })
+    .eq("id", row.id).eq("student_reschedules", used + 1);
 
-  await db.from("counselling_bookings").update({ student_reschedules: row.student_reschedules + 1 }).eq("id", row.id);
+  const { data, error } = await db.rpc("reschedule_booking", { p_booking_id: row.id, p_new_slot_id: parsed.data.slotId });
+  if (error) { await undo(); return { ok: false, message: "Your session couldn’t be moved. Please try again." }; }
+  if (data.result !== "ok") { await undo(); return { ok: false, message: ERRORS[data.result] ?? "Your session couldn’t be moved." }; }
+
   revalidatePath("/dashboard", "layout");
   revalidatePath("/admin", "layout");
   after(() => syncSlots([parsed.data.slotId, row.slot_id as string]));

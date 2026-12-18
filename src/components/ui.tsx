@@ -91,7 +91,7 @@ export function ViewAllowance({ remaining, total }: { remaining: number; total: 
 
 export function LoadingBlock({ label = "Loading" }: { label?: string }) {
   return (
-    <div className="container-page py-12" role="status" aria-live="polite">
+    <div className="container-page min-h-[100svh] py-12" role="status" aria-live="polite">
       <span className="sr-only">{label}…</span>
       <div aria-hidden className="animate-pulse space-y-4">
         <div className="h-8 w-2/5 bg-line" />

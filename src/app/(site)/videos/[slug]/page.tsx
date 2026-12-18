@@ -33,12 +33,11 @@ async function previewUrl(videoId: string) {
 
 export default async function VideoPage({ params, searchParams }: Props) {
   const { slug } = await params;
-  const video = await getVideoBySlug(slug);
+  const [video, viewer] = await Promise.all([getVideoBySlug(slug), getViewer()]);
   if (!video) notFound();
 
-  const viewer = await getViewer();
-  const upi = viewer ? await getUpiSettings() : null;
-  const owned = viewer ? (await getOwnedVideos(viewer.id)).get(video.id) : undefined;
+  const [upi, ownedVideos] = viewer ? await Promise.all([getUpiSettings(), getOwnedVideos(viewer.id)]) : [null, null];
+  const owned = ownedVideos?.get(video.id);
   const wantsPreview = (await searchParams).preview === "1" && video.previewEnabled;
   const preview = wantsPreview ? await previewUrl(video.id) : null;
   const loginHref = `/login?next=${encodeURIComponent(`/videos/${slug}`)}`;
