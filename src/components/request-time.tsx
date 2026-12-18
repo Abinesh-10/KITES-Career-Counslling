@@ -41,7 +41,6 @@ export function RequestTime({ service, signedIn, offDays = [] }: Props) {
       <ActionForm action={requestTime} className="min-w-0 space-y-4">
         <input type="hidden" name="serviceId" value={service.id} />
         <dl className="space-y-1.5 rounded-sm border border-line bg-paper p-3 text-sm leading-6">
-          <div className="flex flex-wrap gap-x-2"><dt className="text-muted">Time now:</dt><dd className="font-bold">{now ? formatDateTime(now.toISOString()) : "…"}</dd></div>
           <div className="flex flex-wrap gap-x-2"><dt className="text-muted">Earliest you can ask for:</dt><dd className="font-bold">{earliest ? formatDateTime(earliest) : "…"}</dd></div>
           <div className="flex flex-wrap gap-x-2"><dt className="text-muted">Start times:</dt><dd>{first} to {last}, every 15 minutes, up to {REQUEST_MAX_DAYS} days ahead (Indian time)</dd></div>
           {closedSoon.length > 0 && <div className="flex flex-wrap gap-x-2"><dt className="text-muted">KITES is closed on:</dt><dd>{closedSoon.map(dayName).join(", ")}{closedMore > 0 && ` and ${closedMore} more`}</dd></div>}

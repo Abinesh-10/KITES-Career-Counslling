@@ -19,13 +19,15 @@ export function BookingPicker({ service, signedIn, paymentsReady, upiReady = fal
   const noteId = useId();
   const group = service.type === "group";
   const selected = service.slots.find((s) => s.id === slotId && s.seatsLeft > 0);
+  // a one-to-one time that is already taken is no use to the next student, so only free ones are listed
+  const listed = group ? service.slots : service.slots.filter((s) => s.seatsLeft > 0);
 
   // one-to-one students can also ask for a time that isn't listed; group dates are fixed
   const canRequest = !group;
   if (!service.slots.length && !canRequest) {
     return <p className="text-sm text-muted">No dates are open right now. Please check back later.</p>;
   }
-  const requesting = canRequest && (mode === "request" || !service.slots.length);
+  const requesting = canRequest && (mode === "request" || !listed.length);
   const tab = "rounded-sm border px-3 py-2 text-sm font-semibold aria-pressed:border-brand aria-pressed:bg-brand aria-pressed:text-white border-line-strong bg-surface text-brand";
 
   // side by side when the card is wide enough, stacked otherwise
@@ -33,11 +35,14 @@ export function BookingPicker({ service, signedIn, paymentsReady, upiReady = fal
     <div className="@container">
       {canRequest && (
         <div role="group" aria-label="How to choose a time" className="mb-5 flex flex-wrap gap-2">
-          {service.slots.length > 0 && <button type="button" className={tab} aria-pressed={!requesting} onClick={() => setMode("listed")}>Choose a listed time</button>}
+          {listed.length > 0 && <button type="button" className={tab} aria-pressed={!requesting} onClick={() => setMode("listed")}>Choose a listed time</button>}
           <button type="button" className={tab} aria-pressed={requesting} onClick={() => setMode("request")}>Ask for another time</button>
         </div>
       )}
-      {requesting ? <RequestTime service={service} signedIn={signedIn} offDays={offDays} /> : <div className="grid grid-cols-1 gap-6 @3xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] @3xl:gap-8">
+      {requesting ? <>
+        {!listed.length && <p className="mb-4 rounded-sm border border-line bg-paper p-3 text-sm leading-6">All the listed times are taken right now. Tell us the day and time you would like, and KITES will reply.</p>}
+        <RequestTime service={service} signedIn={signedIn} offDays={offDays} />
+      </> : <div className="grid grid-cols-1 gap-6 @3xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] @3xl:gap-8">
         <div className="@container min-w-0">
           {group ? (
             <fieldset>
@@ -68,7 +73,7 @@ export function BookingPicker({ service, signedIn, paymentsReady, upiReady = fal
               </div>
             </fieldset>
           ) : (
-            <TimePicker slots={service.slots} selected={slotId} onSelect={setSlotId} />
+            <TimePicker slots={listed} selected={slotId} onSelect={setSlotId} />
           )}
         </div>
 
