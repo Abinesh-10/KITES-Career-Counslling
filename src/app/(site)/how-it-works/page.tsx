@@ -13,7 +13,7 @@ const RULES = [
   ["One device at a time", "A viewing can play in one place at once. If you start it somewhere else, the earlier player stops."],
   ["Reopening limit", "An unfinished viewing can be reopened many times, but not without limit. If you reach the limit, contact KITES."],
   ["After both viewings", "Playback is closed for that purchase. KITES can enable another purchase if appropriate."],
-  ["Payments", "Payments are processed by Razorpay. Content and counselling seats are confirmed only after the payment is verified. We never receive or store your card details."],
+  ["Payments", "Payments are processed by Razorpay, or paid by UPI straight to KITES if online payment is unavailable. Content and counselling seats are confirmed only after the payment is verified. We never receive or store your card details."],
 ];
 
 export default async function HowItWorksPage() {

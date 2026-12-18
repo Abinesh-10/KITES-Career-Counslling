@@ -7,6 +7,7 @@ const POLICIES = [
   { href: "/privacy", label: "Privacy policy" },
   { href: "/terms", label: "Terms and course access" },
   { href: "/refund-policy", label: "Refunds and cancellations" },
+  { href: "/delivery", label: "Delivery" },
 ];
 
 const anchor = (title: string) => title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");

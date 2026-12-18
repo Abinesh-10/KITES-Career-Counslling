@@ -42,7 +42,7 @@ export default function TermsPage() {
         ] },
         { title: "Prices and payments", points: [
           "Prices are shown in Indian rupees. The price shown at checkout is the price charged for that order.",
-          "Razorpay processes payments under its own terms.",
+          "Razorpay processes online payments under its own terms. If online payment is unavailable, you may pay by UPI straight to KITES and send us the payment reference. The order is confirmed once we have checked that payment.",
           "If money is received but we cannot complete the order, the payment is marked “Refund due” and refunded as described in the refund policy.",
         ] },
         { title: "Counselling and assessments", points: [

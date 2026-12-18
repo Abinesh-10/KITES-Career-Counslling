@@ -40,7 +40,7 @@ export default function RefundPolicyPage() {
         ] },
         { title: "How refunds are paid", points: [
           "We aim to review a request within 2 working days.",
-          "Approved refunds are started within 5 working days, through Razorpay, to the original payment method.",
+          "Approved refunds are started within 5 working days, to the original payment method: through Razorpay for online payments, and by UPI back to the account that paid for UPI payments.",
           "Your bank usually shows the money 5 to 7 working days after that. Timing depends on the bank.",
           "A full refund withdraws the video access or booking that the payment gave.",
         ] },

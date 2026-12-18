@@ -68,7 +68,7 @@ export function SiteFooter() {
         <div className="container-page flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-4 text-xs text-white/70">
           <p>© {new Date().getFullYear()} {brand.fullName}</p>
           <nav aria-label="Legal" className="flex flex-wrap gap-x-5">
-            {[["/privacy", "Privacy"], ["/terms", "Terms and course access"], ["/refund-policy", "Refunds and cancellations"]].map(([href, label]) => (
+            {[["/privacy", "Privacy"], ["/terms", "Terms and course access"], ["/refund-policy", "Refunds and cancellations"], ["/delivery", "Delivery of videos and sessions"]].map(([href, label]) => (
               <Link key={href} href={href} className="py-2 underline-offset-4 hover:underline">{label}</Link>
             ))}
           </nav>
