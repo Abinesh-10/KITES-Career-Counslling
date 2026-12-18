@@ -8,6 +8,10 @@ import type { Service } from "@/lib/data/counselling";
 import { formatDateTime, formatPrice } from "@/lib/format";
 import { earliestRequest, requestDays, requestTimes, requestTimesOn, REQUEST_MAX_DAYS, REQUEST_MIN_LEAD_HOURS } from "@/lib/time-request";
 
+const istToday = (at: Date) => at.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+const dayName = (day: string) =>
+  new Intl.DateTimeFormat("en-IN", { weekday: "short", day: "numeric", month: "short", timeZone: "Asia/Kolkata" }).format(new Date(`${day}T12:00:00+05:30`));
+
 const CLOSED_MESSAGE = "KITES is closed on that day. Please choose another day.";
 
 type Props = { service: Service; signedIn: boolean; offDays?: string[] };
@@ -28,15 +32,20 @@ export function RequestTime({ service, signedIn, offDays = [] }: Props) {
   const times = requestTimes(service.durationMinutes);
   const earliest = now && earliestRequest(service.durationMinutes, now, offDays);
   const first = times[0]?.label, last = times.at(-1)?.label;
+  // upcoming closed days, so the student knows before choosing
+  const upcoming = now ? offDays.filter((d) => d >= istToday(now) && d <= requestDays(now).last) : [];
+  const closedSoon = upcoming.slice(0, 6), closedMore = upcoming.length - closedSoon.length;
 
   return (
     <div className="grid grid-cols-1 gap-6 @3xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] @3xl:gap-8">
       <ActionForm action={requestTime} className="min-w-0 space-y-4">
         <input type="hidden" name="serviceId" value={service.id} />
-        <p className="rounded-sm border border-line bg-paper p-3 text-sm leading-6">
-          Choose any day in the next {REQUEST_MAX_DAYS} days, and a start time between <strong>{first}</strong> and <strong>{last}</strong> (Indian time), on the quarter hour.
-          {earliest && <> The earliest you can ask for is <strong>{formatDateTime(earliest)}</strong>.</>}
-        </p>
+        <dl className="space-y-1.5 rounded-sm border border-line bg-paper p-3 text-sm leading-6">
+          <div className="flex flex-wrap gap-x-2"><dt className="text-muted">Time now:</dt><dd className="font-bold">{now ? formatDateTime(now.toISOString()) : "…"}</dd></div>
+          <div className="flex flex-wrap gap-x-2"><dt className="text-muted">Earliest you can ask for:</dt><dd className="font-bold">{earliest ? formatDateTime(earliest) : "…"}</dd></div>
+          <div className="flex flex-wrap gap-x-2"><dt className="text-muted">Start times:</dt><dd>{first} to {last}, every 15 minutes, up to {REQUEST_MAX_DAYS} days ahead (Indian time)</dd></div>
+          {closedSoon.length > 0 && <div className="flex flex-wrap gap-x-2"><dt className="text-muted">KITES is closed on:</dt><dd>{closedSoon.map(dayName).join(", ")}{closedMore > 0 && ` and ${closedMore} more`}</dd></div>}
+        </dl>
         <Fields service={service} signedIn={signedIn} offDays={offDays} now={now} />
       </ActionForm>
 
