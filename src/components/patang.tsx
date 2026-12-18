@@ -1,5 +1,5 @@
 /**
- * The KITES motif: an Indian paper kite (patang) with its upright spine,
+ * The Kitez motif: an Indian paper kite (patang) with its upright spine,
  * bowed cross spar and small triangle tail.
  */
 export function Patang({ className = "", onDark = false, onCoral = false }: { className?: string; onDark?: boolean; onCoral?: boolean }) {

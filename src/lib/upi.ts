@@ -9,13 +9,13 @@ export const cleanUtr = (value: string) => value.replace(/\s+/g, "");
 export const isUtr = (value: string) => /^\d{12}$/.test(value);
 
 /** A short code the student sees on the payment screen and the admin sees beside the claim. */
-export const upiReference = (orderId: string) => `KITES-${orderId.replace(/[^a-z0-9]/gi, "").slice(-8).toUpperCase()}`;
+export const upiReference = (orderId: string) => `KITEZ-${orderId.replace(/[^a-z0-9]/gi, "").slice(-8).toUpperCase()}`;
 
 /** The upi://pay link a UPI app opens. Encoded by hand: apps expect %20, not "+". */
 export function upiLink(input: { upiId: string; payeeName: string; amountPaise: number; reference: string }) {
   const parts: Record<string, string> = {
     pa: input.upiId,
-    pn: input.payeeName || "KITES",
+    pn: input.payeeName || "Kitez",
     am: (input.amountPaise / 100).toFixed(2),
     cu: "INR",
     tn: input.reference,

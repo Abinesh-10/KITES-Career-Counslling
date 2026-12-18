@@ -14,14 +14,14 @@ describe("UPI helpers", () => {
   });
 
   it("builds a payment link with the amount in rupees and a safely encoded note", () => {
-    const link = upiLink({ upiId: "kites@okbank", payeeName: "KITES Career & Co", amountPaise: 49900, reference: "KITES-AB12CD34" });
-    expect(link).toBe("upi://pay?pa=kites%40okbank&pn=KITES%20Career%20%26%20Co&am=499.00&cu=INR&tn=KITES-AB12CD34");
-    expect(new URL(link).searchParams.get("pn")).toBe("KITES Career & Co");
-    expect(upiLink({ upiId: "a@b.c", payeeName: "", amountPaise: 100, reference: "X" })).toContain("pn=KITES&am=1.00");
+    const link = upiLink({ upiId: "kites@okbank", payeeName: "Kitez Career & Co", amountPaise: 49900, reference: "KITEZ-AB12CD34" });
+    expect(link).toBe("upi://pay?pa=kites%40okbank&pn=Kitez%20Career%20%26%20Co&am=499.00&cu=INR&tn=KITEZ-AB12CD34");
+    expect(new URL(link).searchParams.get("pn")).toBe("Kitez Career & Co");
+    expect(upiLink({ upiId: "a@b.c", payeeName: "", amountPaise: 100, reference: "X" })).toContain("pn=Kitez&am=1.00");
   });
 
   it("makes a short reference from the order id", () => {
-    expect(upiReference("upi_0123456789abcdef0123456789abcdef")).toBe("KITES-89ABCDEF");
+    expect(upiReference("upi_0123456789abcdef0123456789abcdef")).toBe("KITEZ-89ABCDEF");
   });
 
   it("recognises images by their first bytes, not their name", () => {

@@ -129,7 +129,7 @@ export default async function AdminCalendar({ searchParams }: { searchParams: Pr
       {moved && (() => {
         const who = moved.student.full_name || moved.student.email;
         const when = formatDateTime(moved.slot.starts_at);
-        const text = `Hello ${who}, this is KITES Career Counselling. Premalatha Ma’am is unavailable at your earlier time${moved.was ? ` (${formatDateTime(moved.was)})` : ""}, so your ${/session$/i.test(moved.slot.service.title) ? moved.slot.service.title : `${moved.slot.service.title} session`} has been moved to ${when}. We are sorry for the change. If this time doesn’t suit you, please reply and we will find another.`;
+        const text = `Hello ${who}, this is Kitez Career Counselling. Premalatha Ma’am is unavailable at your earlier time${moved.was ? ` (${formatDateTime(moved.was)})` : ""}, so your ${/session$/i.test(moved.slot.service.title) ? moved.slot.service.title : `${moved.slot.service.title} session`} has been moved to ${when}. We are sorry for the change. If this time doesn’t suit you, please reply and we will find another.`;
         const chat = studentWhatsApp(moved.student.phone, text);
         return (
           <section aria-labelledby="moved-heading" className="mb-8 rounded-md border-2 border-lagoon/60 bg-wash p-5">
@@ -163,7 +163,7 @@ export default async function AdminCalendar({ searchParams }: { searchParams: Pr
               const when = formatDateTime(b.slot.starts_at);
               const ask = studentWhatsApp(
                 b.student.phone,
-                `Hello ${who}, this is KITES Career Counselling. We are sorry, Premalatha Ma’am is unavailable at your booked time (${b.slot.service.title}, ${when}). Which day and time would suit you instead?`,
+                `Hello ${who}, this is Kitez Career Counselling. We are sorry, Premalatha Ma’am is unavailable at your booked time (${b.slot.service.title}, ${when}). Which day and time would suit you instead?`,
               );
               return (
                 <li key={b.id} className="rounded-sm border border-line bg-surface p-4">
@@ -349,7 +349,7 @@ export default async function AdminCalendar({ searchParams }: { searchParams: Pr
                     <ul className="mt-2 space-y-1 text-sm">
                       {busy.map((b) => <li key={b.start}>{time(b.start)} to {time(b.end)}</li>)}
                     </ul>
-                    <p className="mt-1 text-xs text-muted">This includes booked KITES sessions already sent to Google.</p>
+                    <p className="mt-1 text-xs text-muted">This includes booked Kitez sessions already sent to Google.</p>
                   </>
                 )}
               </>

@@ -90,7 +90,7 @@ export default async function VideoPage({ params, searchParams }: Props) {
               <div className={owned ? "mt-6 border-t border-line pt-5" : ""}>
                 <p className="font-display text-3xl font-extrabold text-brand">{formatPrice(video.pricePaise)}</p>
                 <p className="mb-5 mt-1 text-sm text-muted">
-                  {owned ? "KITES has enabled another purchase." : "One-time payment"}
+                  {owned ? "Kitez has enabled another purchase." : "One-time payment"}
                 </p>
                 {video.isSample ? (
                   <>

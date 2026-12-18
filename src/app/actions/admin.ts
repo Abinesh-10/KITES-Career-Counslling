@@ -208,7 +208,7 @@ export async function cancelBooking(_: ActionState, form: FormData): Promise<Act
   let refundDue = false;
   if (wasConfirmed) {
     const refund = await db.from("payments")
-      .update({ status: "needs_refund", failure_reason: "Session cancelled by KITES" })
+      .update({ status: "needs_refund", failure_reason: "Session cancelled by Kitez" })
       .eq("booking_id", bookingId.data).eq("status", "paid").select("id");
     refundDue = Boolean(refund.data?.length);
   }

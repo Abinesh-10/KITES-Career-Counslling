@@ -123,7 +123,7 @@ export function UpiPay({ endpoint, payload, primary = false, children }: Props) 
       <div>
         <h3 className="font-display text-lg font-extrabold text-brand">Pay {formatPrice(order.amount)} by UPI</h3>
         <p className="mt-1 leading-6 text-muted">
-          Pay the exact amount, then send us the reference number and a screenshot. Your {endpoint.endsWith("counselling") ? "booking" : "video"} unlocks once KITES has checked the payment, which can take a few hours.
+          Pay the exact amount, then send us the reference number and a screenshot. Your {endpoint.endsWith("counselling") ? "booking" : "video"} unlocks once Kitez has checked the payment, which can take a few hours.
         </p>
       </div>
 
@@ -142,7 +142,7 @@ export function UpiPay({ endpoint, payload, primary = false, children }: Props) 
               </a>
               <div className="mt-3 flex flex-wrap items-center gap-4">
                 {/* eslint-disable-next-line @next/next/no-img-element -- a generated QR code, not a photo */}
-                <img src={order.qr} alt={`QR code to pay ${formatPrice(order.amount)} to ${order.payeeName || "KITES"}`} width={168} height={168} className="rounded-sm border border-line bg-white" />
+                <img src={order.qr} alt={`QR code to pay ${formatPrice(order.amount)} to ${order.payeeName || "Kitez"}`} width={168} height={168} className="rounded-sm border border-line bg-white" />
                 <div className="min-w-0">
                   <p className="text-muted">Or scan with any UPI app, or pay to:</p>
                   <p className="mt-1 break-all font-bold">{order.upiId}</p>
@@ -178,7 +178,7 @@ export function UpiPay({ endpoint, payload, primary = false, children }: Props) 
             </li>
           </ol>
           <p className="text-xs leading-5 text-muted">
-            Only send this after you have really paid. KITES checks every payment against its bank record, and a wrong reference number will be rejected.
+            Only send this after you have really paid. Kitez checks every payment against its bank record, and a wrong reference number will be rejected.
           </p>
         </>
       )}

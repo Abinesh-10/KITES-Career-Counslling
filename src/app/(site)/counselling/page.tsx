@@ -15,7 +15,7 @@ import { formatPrice } from "@/lib/format";
 
 export const metadata: Metadata = {
   title: "Career counselling and admission guidance",
-  description: "One-to-one and group career counselling, admission guidance, and aptitude assessment with KITES.",
+  description: "One-to-one and group career counselling, admission guidance, and aptitude assessment with Kitez.",
   alternates: { canonical: "/counselling" },
 };
 
@@ -78,7 +78,7 @@ export default async function CounsellingPage() {
     paymentsReady: isRazorpayConfigured() && isAdminDbConfigured(),
     // paying straight to the counsellor's UPI ID, checked by hand
     upiReady: Boolean(upi),
-    // whole days KITES is closed, so "ask for another time" can say so before the request is sent
+    // whole days Kitez is closed, so "ask for another time" can say so before the request is sent
     offDays,
   };
   const counselling = catalogue.services.filter((s) => s.category === "counselling");
@@ -219,7 +219,7 @@ export default async function CounsellingPage() {
       </section>
 
       <p className="container-page py-8 text-sm leading-7 text-muted">
-        Joining or venue details appear in your dashboard once KITES adds them. For cancellations and rescheduling, see the{" "}
+        Joining or venue details appear in your dashboard once Kitez adds them. For cancellations and rescheduling, see the{" "}
         <Link href="/refund-policy" className="text-link">refunds and cancellations policy</Link>.
       </p>
     </div>

@@ -143,7 +143,7 @@ export async function getTimeRequests(userId: string): Promise<TimeRequestRecord
     for (const row of rows) booked.set(row.slot_id, { status: row.status, holdUntil: row.hold_expires_at });
   }
   return data
-    // once paid, it is an ordinary booking; if KITES cancelled it or the hold ran out, it is no longer this student's to pay for
+    // once paid, it is an ordinary booking; if Kitez cancelled it or the hold ran out, it is no longer this student's to pay for
     .filter((r) => {
       if (r.status !== "approved") return true;
       const mine = booked.get(r.slot_id as string);

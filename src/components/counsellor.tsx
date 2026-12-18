@@ -10,7 +10,7 @@ export function CounsellorPhoto({ priority = false, onDark = false }: { priority
       <Patang onDark={onDark} className="absolute -left-4 -top-12 z-10 h-28 w-24 -rotate-[18deg] drop-shadow-md sm:-left-12" />
       <div className="relative aspect-square overflow-hidden rounded-[3px] bg-brand-dark">
         <Image
-          src={counsellor.photo} alt={`${counsellor.name}, founder of KITES`} fill priority={priority}
+          src={counsellor.photo} alt={`${counsellor.name}, founder of Kitez`} fill priority={priority}
           sizes="(min-width: 640px) 27rem, 90vw" className="object-cover"
         />
       </div>
@@ -39,7 +39,7 @@ export function CounsellorSection({
           <h2 id="counsellor-heading" className="text-3xl font-extrabold text-white sm:text-4xl">
             {showPhoto ? "Meet Your Counsellor" : `Meet ${counsellor.name}`}
           </h2>
-          <p className="mt-3 font-semibold text-turquoise">{counsellor.role} of KITES</p>
+          <p className="mt-3 font-semibold text-turquoise">{counsellor.role} of Kitez</p>
           <p className="mt-6 max-w-xl text-lg leading-8 text-white/85">{counsellor.introduction}</p>
           {showPhoto && (
             <blockquote className="mt-6 max-w-xl font-display text-xl font-bold leading-8 text-gold">“{counsellor.philosophy}”</blockquote>

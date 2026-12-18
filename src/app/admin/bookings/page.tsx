@@ -23,7 +23,7 @@ export default async function AdminBookings({ searchParams }: { searchParams: Pr
   const bookings = must(bookingResult) as any[];
 
   return (
-    <AdminPage title="Counselling bookings" intro="Cancelling a paid session puts its payment on the Revenue page under “Refund due”. KITES then returns the money itself, by UPI or from the Razorpay dashboard.">
+    <AdminPage title="Counselling bookings" intro="Cancelling a paid session puts its payment on the Revenue page under “Refund due”. Kitez then returns the money itself, by UPI or from the Razorpay dashboard.">
       {bookings.length === 0 && <p className="panel px-4 py-6 text-sm text-muted">No bookings yet.</p>}
       <ul className="space-y-3">
         {bookings.map((b) => {
@@ -50,7 +50,7 @@ export default async function AdminBookings({ searchParams }: { searchParams: Pr
                 </div>
               </div>
               {status === "confirmed" && b.student.phone && (() => {
-                const chat = studentWhatsApp(b.student.phone, `Hello ${(b.student.full_name || "").split(" ")[0] || "there"}, this is Premalatha from KITES Career Counselling. Your ${b.slot.service.title} is confirmed for ${formatDateTime(b.slot.starts_at)}. Please message me here if you have any questions before then.`);
+                const chat = studentWhatsApp(b.student.phone, `Hello ${(b.student.full_name || "").split(" ")[0] || "there"}, this is Premalatha from Kitez Career Counselling. Your ${b.slot.service.title} is confirmed for ${formatDateTime(b.slot.starts_at)}. Please message me here if you have any questions before then.`);
                 return chat && (
                   <a href={chat} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-sm mt-3">
                     Message on WhatsApp

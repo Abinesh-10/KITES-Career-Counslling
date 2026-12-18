@@ -76,7 +76,7 @@ export function WorkbookCover({ title, number }: { title: string; number: number
             <Art />
           </svg>
           <span className="relative p-5 sm:p-6">
-            <span className={`text-sm font-bold ${label}`}>KITES workbook {number}</span>
+            <span className={`text-sm font-bold ${label}`}>Kitez workbook {number}</span>
             <span className={`mt-3 line-clamp-4 break-words font-display text-2xl font-extrabold leading-tight ${titleColour}`}>{title}</span>
             <span aria-hidden className={`mt-4 block h-1 w-12 rounded-full bg-current opacity-60 ${titleColour}`} />
           </span>

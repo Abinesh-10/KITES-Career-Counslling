@@ -36,13 +36,13 @@ export async function studentMoveSession(_: ActionState, form: FormData): Promis
   const slot = row.slot as unknown as { starts_at: string; status: string };
   const hours = settings.data?.student_reschedule_hours ?? 0;
 
-  if (!hours) return { ok: false, message: "To change your time, please contact KITES." };
+  if (!hours) return { ok: false, message: "To change your time, please contact Kitez." };
   if (row.status !== "confirmed" || slot.status !== "open") return { ok: false, message: "This session can’t be changed any more." };
   if (new Date(slot.starts_at).getTime() - Date.now() < hours * 3_600_000) {
-    return { ok: false, message: `Times can be changed up to ${hours} hours before the session. Please contact KITES.` };
+    return { ok: false, message: `Times can be changed up to ${hours} hours before the session. Please contact Kitez.` };
   }
   if (row.student_reschedules >= STUDENT_MOVE_LIMIT) {
-    return { ok: false, message: "You have already changed this session’s time. Please contact KITES to change it again." };
+    return { ok: false, message: "You have already changed this session’s time. Please contact Kitez to change it again." };
   }
 
   // count the move first, only if nobody else changed the count meanwhile, so two quick taps cannot get past the limit
@@ -61,5 +61,5 @@ export async function studentMoveSession(_: ActionState, form: FormData): Promis
   revalidatePath("/admin", "layout");
   after(() => syncSlots([parsed.data.slotId, row.slot_id as string]));
   after(() => notifySessionMoved(row.id, slot.starts_at, "student"));
-  return { ok: true, message: "Done. Your session has the new time, and KITES has been told." };
+  return { ok: true, message: "Done. Your session has the new time, and Kitez has been told." };
 }

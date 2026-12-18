@@ -16,7 +16,7 @@ export default async function PaymentsPage() {
       <div className="container-page space-y-6 py-10">
         {payments.some((p) => p.status === "needs_refund") && (
           <Notice tone="warn">
-            A payment marked “Refund due” was received but couldn’t be applied. Contact KITES with its payment reference.
+            A payment marked “Refund due” was received but couldn’t be applied. Contact Kitez with its payment reference.
           </Notice>
         )}
         {payments.length === 0 ? (

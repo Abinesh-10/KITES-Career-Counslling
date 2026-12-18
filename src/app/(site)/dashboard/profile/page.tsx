@@ -22,7 +22,7 @@ export default async function ProfilePage() {
           <div>
             <h2 className="text-base font-bold">Email address</h2>
             <p className="mt-1 break-all">{viewer.email}</p>
-            <p className="hint mt-1">Contact KITES if this needs to change.</p>
+            <p className="hint mt-1">Contact Kitez if this needs to change.</p>
           </div>
           <div>
             <h2 className="text-base font-bold">Password</h2>

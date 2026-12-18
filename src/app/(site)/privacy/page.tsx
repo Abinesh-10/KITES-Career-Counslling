@@ -8,10 +8,10 @@ export default function PrivacyPage() {
     <LegalPage
       path="/privacy"
       title="Privacy policy"
-      summary="What KITES collects, why we collect it, who processes it and the choices you have."
+      summary="What Kitez collects, why we collect it, who processes it and the choices you have."
       sections={[
         { title: "Who this policy covers", paragraphs: [
-          "KITES Career Counselling (“KITES”, “we”) operates this website. This policy applies to students, parents, guardians and anyone who sends us an enquiry.",
+          "Kitez Career Counselling (“Kitez”, “we”) operates this website. This policy applies to students, parents, guardians and anyone who sends us an enquiry.",
         ] },
         { title: "Information we collect", paragraphs: ["We ask only for what we need to provide the service."], points: [
           "Account details: name, email address, an optional phone number, whether you are 18 or older, and when you accepted the terms.",
@@ -23,8 +23,8 @@ export default function PrivacyPage() {
           "Technical data: our hosting and service providers may record information such as IP address, browser type and time of request to run and protect the service.",
         ] },
         { title: "Payment information", paragraphs: [
-          "Payments are processed by Razorpay. Your card, bank and UPI credentials are entered with Razorpay. KITES does not receive or store them. We keep the payment references and status.",
-          "If online payment is unavailable, you may pay straight to KITES’s UPI ID instead. We then keep the 12-digit UTR (bank reference) you give us and the screenshot you upload, so that we can check the payment. Only authorised administrators can see them, and we delete the screenshot about three months after the payment has been checked.",
+          "Payments are processed by Razorpay. Your card, bank and UPI credentials are entered with Razorpay. Kitez does not receive or store them. We keep the payment references and status.",
+          "If online payment is unavailable, you may pay straight to Kitez’s UPI ID instead. We then keep the 12-digit UTR (bank reference) you give us and the screenshot you upload, so that we can check the payment. Only authorised administrators can see them, and we delete the screenshot about three months after the payment has been checked.",
         ] },
         { title: "How we use information", points: [
           "To create and secure your account.",
@@ -47,7 +47,7 @@ export default function PrivacyPage() {
           "Supabase, for our database and sign-in.",
           "Razorpay, for payments and refunds.",
           "Bunny Stream, for delivering videos.",
-          "Google Calendar, if KITES connects it, which holds the times of booked sessions and the names of the students attending.",
+          "Google Calendar, if Kitez connects it, which holds the times of booked sessions and the names of the students attending.",
           "Our website hosting provider.",
           "Authorities, where the law requires it.",
         ] },

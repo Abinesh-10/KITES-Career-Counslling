@@ -36,7 +36,7 @@ export async function Catalogue({ category, categories }: { category?: Category;
             title="No videos published here yet"
             action={<Link href="/counselling" className="btn btn-outline">See counselling sessions</Link>}
           >
-            New videos appear here as soon as KITES publishes them.
+            New videos appear here as soon as Kitez publishes them.
           </EmptyState>
         )}
         {catalogue.videos.some((v) => v.isSample) && (

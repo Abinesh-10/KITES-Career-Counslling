@@ -47,15 +47,15 @@ export default async function BookingsPage() {
       <PageHeader
         title="My bookings"
         intro={hours > 0
-          ? `A booking is confirmed only after its payment is verified. You can change a session’s time up to ${hours} hours before it starts. To cancel, contact KITES.`
-          : "A booking is confirmed only after its payment is verified. To cancel or change a time, contact KITES."}
+          ? `A booking is confirmed only after its payment is verified. You can change a session’s time up to ${hours} hours before it starts. To cancel, contact Kitez.`
+          : "A booking is confirmed only after its payment is verified. To cancel or change a time, contact Kitez."}
         actions={<Link href="/counselling" className="btn btn-accent">Book a session</Link>}
       />
       <div className="container-page py-10">
         {requests.length > 0 && (
           <section aria-labelledby="requests-heading" className="mb-8">
             <h2 id="requests-heading" className="font-display text-xl font-extrabold text-brand">Times you asked for</h2>
-            <p className="mt-1 text-sm text-muted">These are not booked yet. KITES looks at each one and tells you by email.</p>
+            <p className="mt-1 text-sm text-muted">These are not booked yet. Kitez looks at each one and tells you by email.</p>
             <ul className="panel mt-4">
               {requests.map((r) => (
                 <li key={r.id} className="border-b border-line p-5 last:border-b-0">
@@ -68,7 +68,7 @@ export default async function BookingsPage() {
                     <StatusBadge status={r.status === "pending" ? "awaiting" : r.status} />
                   </div>
                   {r.note && <p className="mt-3 break-words text-sm text-muted"><span className="font-semibold text-ink">Your note:</span> {r.note}</p>}
-                  {r.reply && <p className="mt-3 break-words text-sm"><span className="font-semibold text-brand">From KITES:</span> {r.reply}</p>}
+                  {r.reply && <p className="mt-3 break-words text-sm"><span className="font-semibold text-brand">From Kitez:</span> {r.reply}</p>}
                   {r.status === "pending" && (
                     <ActionForm action={cancelTimeRequest} confirm="Cancel this request?" className="mt-4">
                       <input type="hidden" name="id" value={r.id} />
@@ -111,14 +111,14 @@ export default async function BookingsPage() {
                   <div className="mt-4 border-l-2 border-turquoise pl-4 text-sm">
                     <p className="font-semibold">Joining details</p>
                     <p className="mt-1 whitespace-pre-wrap break-words text-muted">
-                      {b.meetingDetails || "KITES will share joining or venue details here."}
+                      {b.meetingDetails || "Kitez will share joining or venue details here."}
                     </p>
                   </div>
                 )}
                 {b.note && <p className="mt-3 break-words text-sm text-muted"><span className="font-semibold text-ink">Your note:</span> {b.note}</p>}
                 {b.status === "confirmed" && !b.slotCancelled && hours > 0 && new Date(b.startsAt).getTime() > Date.now() && (
                   (movesMade.get(b.id) ?? 0) >= STUDENT_MOVE_LIMIT ? (
-                    <p className="mt-4 text-sm text-muted">You have already changed this session’s time. To change it again, contact KITES.</p>
+                    <p className="mt-4 text-sm text-muted">You have already changed this session’s time. To change it again, contact Kitez.</p>
                   ) : canMove(b.startsAt) ? (
                     <details className="mt-4">
                       <summary className="text-link py-1 text-sm font-semibold">Change the time</summary>
@@ -128,12 +128,12 @@ export default async function BookingsPage() {
                           times={freeFor(b.serviceId, b.slotId)}
                           action={studentMoveSession}
                           label="Move to this time"
-                          empty="There are no other free times right now. Please contact KITES."
+                          empty="There are no other free times right now. Please contact Kitez."
                         />
                       </div>
                     </details>
                   ) : (
-                    <p className="mt-4 text-sm text-muted">It’s less than {hours} hours to your session, so the time can’t be changed here. Please contact KITES.</p>
+                    <p className="mt-4 text-sm text-muted">It’s less than {hours} hours to your session, so the time can’t be changed here. Please contact Kitez.</p>
                   )
                 )}
               </li>

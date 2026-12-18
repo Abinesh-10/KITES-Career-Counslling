@@ -12,7 +12,7 @@ const istToday = (at: Date) => at.toLocaleDateString("en-CA", { timeZone: "Asia/
 const dayName = (day: string) =>
   new Intl.DateTimeFormat("en-IN", { weekday: "short", day: "numeric", month: "short", timeZone: "Asia/Kolkata" }).format(new Date(`${day}T12:00:00+05:30`));
 
-const CLOSED_MESSAGE = "KITES is closed on that day. Please choose another day.";
+const CLOSED_MESSAGE = "Kitez is closed on that day. Please choose another day.";
 
 type Props = { service: Service; signedIn: boolean; offDays?: string[] };
 
@@ -43,7 +43,7 @@ export function RequestTime({ service, signedIn, offDays = [] }: Props) {
         <dl className="space-y-1.5 rounded-sm border border-line bg-paper p-3 text-sm leading-6">
           <div className="flex flex-wrap gap-x-2"><dt className="text-muted">Earliest you can ask for:</dt><dd className="font-bold">{earliest ? formatDateTime(earliest) : "…"}</dd></div>
           <div className="flex flex-wrap gap-x-2"><dt className="text-muted">Start times:</dt><dd>{first} to {last}, every 15 minutes, up to {REQUEST_MAX_DAYS} days ahead (Indian time)</dd></div>
-          {closedSoon.length > 0 && <div className="flex flex-wrap gap-x-2"><dt className="text-muted">KITES is closed on:</dt><dd>{closedSoon.map(dayName).join(", ")}{closedMore > 0 && ` and ${closedMore} more`}</dd></div>}
+          {closedSoon.length > 0 && <div className="flex flex-wrap gap-x-2"><dt className="text-muted">Kitez is closed on:</dt><dd>{closedSoon.map(dayName).join(", ")}{closedMore > 0 && ` and ${closedMore} more`}</dd></div>}
         </dl>
         <Fields service={service} signedIn={signedIn} offDays={offDays} now={now} />
       </ActionForm>
@@ -52,11 +52,11 @@ export function RequestTime({ service, signedIn, offDays = [] }: Props) {
         <p className="font-bold text-brand">How this works</p>
         <ol className="list-decimal space-y-1 pl-5 text-muted">
           <li>You send the day and time you would like. You don’t pay anything yet.</li>
-          <li>KITES checks it. It is <strong className="text-ink">not booked</strong> until it is approved.</li>
+          <li>Kitez checks it. It is <strong className="text-ink">not booked</strong> until it is approved.</li>
           <li>If it is approved, you get an email and the time is held for you for 48 hours. Pay from My bookings to confirm it.</li>
         </ol>
         <p className="text-muted">
-          {service.durationMinutes} minutes · {formatPrice(service.pricePaise)} · KITES needs {REQUEST_MIN_LEAD_HOURS} hours’ notice, counted from now. All times are Indian Standard Time.
+          {service.durationMinutes} minutes · {formatPrice(service.pricePaise)} · Kitez needs {REQUEST_MIN_LEAD_HOURS} hours’ notice, counted from now. All times are Indian Standard Time.
         </p>
       </div>
     </div>

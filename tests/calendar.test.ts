@@ -45,7 +45,7 @@ describe("Google Calendar requests", () => {
 
   it("sends names and a link, nothing else about students", () => {
     const event = slotEvent(slot, ["Asha", "Ravi"], "https://example.test/admin/calendar");
-    expect(event.summary).toBe("KITES: One-to-one (2 booked)");
+    expect(event.summary).toBe("Kitez: One-to-one (2 booked)");
     expect(event.description).toBe("Asha\nRavi\n\nDetails: https://example.test/admin/calendar");
     expect(event.status).toBe("confirmed");
   });
@@ -87,14 +87,14 @@ describe("off days in Google Calendar", () => {
     const event = offDayEvent("2026-12-31", "Annual holiday", "https://site/admin/calendar");
     expect(event.start).toEqual({ date: "2026-12-31" });
     expect(event.end).toEqual({ date: "2027-01-01" });
-    expect(event.summary).toBe("🚫 KITES closed: Annual holiday");
+    expect(event.summary).toBe("🚫 Kitez closed: Annual holiday");
     expect(event.colorId).toBe("11");
     expect(event.description).toContain("No counselling sessions can be booked");
     expect(event.description).toContain("https://site/admin/calendar");
   });
 
   it("still reads clearly with no note, and its id is valid for Google and differs from slot ids", () => {
-    expect(offDayEvent("2026-12-31", "  ", "u").summary).toBe("🚫 KITES closed (day off)");
+    expect(offDayEvent("2026-12-31", "  ", "u").summary).toBe("🚫 Kitez closed (day off)");
     expect(offDayEventId("2026-12-31")).toBe("kitesoff20261231");
     expect(offDayEventId("2026-12-31")).toMatch(/^[a-v0-9]{5,1024}$/);
   });
@@ -112,7 +112,7 @@ describe("unavailable hours and affected sessions", () => {
 
   it("describes the hours in Google, red and timed", () => {
     const event = periodEvent({ id: "a-b", startsAt: slot.startsAt, endsAt: slot.endsAt, note: "Hospital visit" }, "https://site/x");
-    expect(event.summary).toBe("🚫 KITES unavailable: Hospital visit");
+    expect(event.summary).toBe("🚫 Kitez unavailable: Hospital visit");
     expect(event.start).toEqual({ dateTime: slot.startsAt });
     expect(event.id).toBe("kitesbreakab");
     expect(event.id).toMatch(/^[a-v0-9]{5,1024}$/);
@@ -150,11 +150,11 @@ describe("every week", () => {
 
   it("builds a repeating red Google event with a valid id", () => {
     const whole = weeklyEvent({ id: "ab-cd", weekday: 7, from: "00:00", to: "24:00", note: "" }, "2027-03-21", "u");
-    expect(whole.summary).toBe("🚫 KITES closed every Sunday");
+    expect(whole.summary).toBe("🚫 Kitez closed every Sunday");
     expect(whole.start).toEqual({ date: "2027-03-21" });
     expect(whole.recurrence).toEqual(["RRULE:FREQ=WEEKLY;BYDAY=SU"]);
     const lunch = weeklyEvent({ id: "ab-cd", weekday: 1, from: "13:00", to: "14:00", note: "Lunch" }, "2027-03-15", "u");
-    expect(lunch.summary).toBe("🚫 KITES unavailable every Monday: Lunch");
+    expect(lunch.summary).toBe("🚫 Kitez unavailable every Monday: Lunch");
     expect(lunch.start).toEqual({ dateTime: "2027-03-15T13:00:00", timeZone: "Asia/Kolkata" });
     expect(weeklyEventId("ab-cd")).toMatch(/^[a-v0-9]{5,1024}$/);
   });

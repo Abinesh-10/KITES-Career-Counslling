@@ -17,15 +17,15 @@ const COPY: Record<string, { title: string; text: string }> = {
   created: { title: "Waiting for confirmation", text: "We haven’t received a confirmed payment for this order. If money has left your account, don’t pay again. Check your payments page shortly." },
   failed: { title: "Payment failed", text: "The payment didn’t go through and nothing was unlocked. If your account was debited, your bank normally reverses it. You can try again." },
   cancelled: { title: "Payment cancelled", text: "You closed the payment window. Nothing was unlocked." },
-  needs_refund: { title: "Payment received, but we couldn’t complete your order", text: "The item was no longer available (for example, the last seat was taken or you already own it). A refund is due. Contact KITES with the reference below." },
+  needs_refund: { title: "Payment received, but we couldn’t complete your order", text: "The item was no longer available (for example, the last seat was taken or you already own it). A refund is due. Contact Kitez with the reference below." },
   refunded: { title: "Payment refunded", text: "This payment has been refunded." },
 };
 
 // paying straight to the counsellor's UPI ID: nothing is unlocked until an admin checks the money
 const UPI_COPY = {
-  checking: { title: "Waiting for KITES to check your payment", text: "We’ve received your UPI details. KITES checks every payment against its bank record, which can take a few hours. You’ll see the result here and on your dashboard. Please don’t pay again." },
-  rejected: { title: "We couldn’t match your payment", text: "KITES couldn’t find this payment, so nothing has been unlocked. If you did pay, check the reference number and send your details again." },
-  paid: { title: "Payment approved", text: "KITES has checked your payment and unlocked your order." },
+  checking: { title: "Waiting for Kitez to check your payment", text: "We’ve received your UPI details. Kitez checks every payment against its bank record, which can take a few hours. You’ll see the result here and on your dashboard. Please don’t pay again." },
+  rejected: { title: "We couldn’t match your payment", text: "Kitez couldn’t find this payment, so nothing has been unlocked. If you did pay, check the reference number and send your details again." },
+  paid: { title: "Payment approved", text: "Kitez has checked your payment and unlocked your order." },
   unsent: { title: "Payment details not sent yet", text: "If you have paid, open the item again and send your reference number and screenshot. If not, nothing has been charged." },
 };
 

@@ -1,5 +1,5 @@
 /**
- * Content KITES supplies. Admin editing of these is planned for Phase 2;
+ * Content Kitez supplies. Admin editing of these is planned for Phase 2;
  * until then a developer edits this file.
  *
  * Add only real, approved information. Empty values show an honest

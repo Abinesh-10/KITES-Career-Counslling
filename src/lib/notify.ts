@@ -80,7 +80,7 @@ export const notifyBookingConfirmed = (column: "razorpay_order_id" | "razorpay_p
     await Promise.all([
       sendEmail({
         to: b.student?.email ?? "",
-        subject: `Your KITES session is booked: ${when}`,
+        subject: `Your Kitez session is booked: ${when}`,
         heading: "Your session is booked",
         lines: [
           `Hello ${who},`,
@@ -99,7 +99,7 @@ export const notifyBookingConfirmed = (column: "razorpay_order_id" | "razorpay_p
     ]);
   });
 
-/** After a session moves. KITES moving it tells the student; a student moving it tells the counsellor. */
+/** After a session moves. Kitez moving it tells the student; a student moving it tells the counsellor. */
 export const notifySessionMoved = (bookingId: string, previousStart: string | null, by: "kites" | "student") =>
   safely("session moved", async () => {
     const b = await loadBooking(bookingId);
@@ -109,7 +109,7 @@ export const notifySessionMoved = (bookingId: string, previousStart: string | nu
     if (by === "kites") {
       await sendEmail({
         to: b.student?.email ?? "",
-        subject: `Your KITES session has a new time: ${when}`,
+        subject: `Your Kitez session has a new time: ${when}`,
         heading: "Your session has a new time",
         lines: [
           `Hello ${b.student?.full_name || "there"},`,
@@ -156,25 +156,25 @@ export const notifyTimeDecision = (requestId: string) =>
     if (r.status === "approved") {
       await sendEmail({
         to: r.student.email,
-        subject: `Approved: your KITES session on ${when}`,
+        subject: `Approved: your Kitez session on ${when}`,
         heading: "Your requested time is approved",
         lines: [
           hello,
           `Premalatha Ma’am has approved your request for a ${sessionName(r.service.title)} on ${when}.`,
           "The time is kept for you for 48 hours. It is confirmed once you pay, from My bookings.",
-          r.admin_reply ? `Message from KITES: ${r.admin_reply}` : "",
+          r.admin_reply ? `Message from Kitez: ${r.admin_reply}` : "",
         ].filter(Boolean),
         button: { label: "Pay and confirm", href: `${site()}/dashboard/bookings` },
       });
     } else if (r.status === "declined") {
       await sendEmail({
         to: r.student.email,
-        subject: "About your KITES time request",
+        subject: "About your Kitez time request",
         heading: "We couldn’t do that time",
         lines: [
           hello,
           `We are sorry: we can’t offer a ${sessionName(r.service.title)} on ${when}.`,
-          r.admin_reply ? `Message from KITES: ${r.admin_reply}` : "",
+          r.admin_reply ? `Message from Kitez: ${r.admin_reply}` : "",
           "You are welcome to choose one of the listed times, or ask for another.",
         ].filter(Boolean),
         button: { label: "See available times", href: `${site()}/counselling` },
@@ -188,12 +188,12 @@ export const notifySessionCancelled = (bookingId: string) =>
     if (!b) return;
     await sendEmail({
       to: b.student?.email ?? "",
-      subject: "Your KITES session has been cancelled",
+      subject: "Your Kitez session has been cancelled",
       heading: "Your session has been cancelled",
       lines: [
         `Hello ${b.student?.full_name || "there"},`,
         `We are sorry: your ${sessionName(b.slot.service.title)} on ${formatDateTime(b.slot.starts_at)} has been cancelled.`,
-        "KITES will contact you about what happens next. You are welcome to book another time.",
+        "Kitez will contact you about what happens next. You are welcome to book another time.",
       ],
       button: { label: "Book another time", href: `${site()}/counselling` },
     });
@@ -219,7 +219,7 @@ export async function sendReminders() {
     if (!b) continue;
     const ok = await sendEmail({
       to: b.student?.email ?? "",
-      subject: `Reminder: your KITES session tomorrow at ${formatDateTime(b.slot.starts_at).replace(/^.*?, \d{4}, /, "")}`,
+      subject: `Reminder: your Kitez session tomorrow at ${formatDateTime(b.slot.starts_at).replace(/^.*?, \d{4}, /, "")}`,
       heading: "See you tomorrow",
       lines: [
         `Hello ${b.student?.full_name || "there"},`,

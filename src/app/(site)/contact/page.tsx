@@ -7,7 +7,7 @@ import { brand, whatsappLink } from "@/lib/brand";
 
 export const metadata: Metadata = {
   title: "Contact us",
-  description: "Send a counselling enquiry to KITES Career Counselling.",
+  description: "Send a counselling enquiry to Kitez Career Counselling.",
   alternates: { canonical: "/contact" },
 };
 
@@ -17,7 +17,7 @@ export default function ContactPage() {
   const rows = [
     phone && ["Phone", <a key="p" className="text-link" href={`tel:${phone.replace(/\s/g, "")}`}>{phone}</a>],
     email && ["Email", <a key="e" className="text-link" href={`mailto:${email}`}>{email}</a>],
-    instagramUrl && ["Instagram", <a key="i" className="text-link" href={instagramUrl} target="_blank" rel="noopener noreferrer">Follow KITES</a>],
+    instagramUrl && ["Instagram", <a key="i" className="text-link" href={instagramUrl} target="_blank" rel="noopener noreferrer">Follow Kitez</a>],
     address && ["Address", address],
     hours && ["Hours", hours],
   ].filter(Boolean) as [string, React.ReactNode][];
@@ -27,7 +27,7 @@ export default function ContactPage() {
     <div className="bg-sand">
       <div className="container-page grid gap-x-16 gap-y-10 py-8 sm:py-12 lg:grid-cols-[1fr_1.45fr]">
         <div className="lg:col-start-1 lg:row-start-1">
-          <h1 className="text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">Talk to KITES</h1>
+          <h1 className="text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">Talk to Kitez</h1>
           <p className="mt-3 text-lg leading-8 text-ink/80">
             Fill in the short form and we’ll reply the way you prefer.
           </p>

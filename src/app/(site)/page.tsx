@@ -6,7 +6,7 @@ import { FlightStory } from "@/components/flight-story";
 import { brand } from "@/lib/brand";
 
 export const metadata: Metadata = {
-  description: "KITES Career Counselling, founded by Premalatha, helps students make informed career choices.",
+  description: "Kitez Career Counselling, founded by Premalatha, helps students make informed career choices.",
   alternates: { canonical: "/" },
 };
 

@@ -168,7 +168,7 @@ export async function cancelForRefund(_: ActionState, form: FormData): Promise<A
     .eq("id", id.data).eq("status", "confirmed").select("slot_id");
   if (error || !data.length) return { ok: false, message: "This booking can’t be cancelled." };
   const refund = await db.from("payments")
-    .update({ status: "needs_refund", failure_reason: "Session cancelled by KITES" })
+    .update({ status: "needs_refund", failure_reason: "Session cancelled by Kitez" })
     .eq("booking_id", id.data).eq("status", "paid").select("id");
   revalidatePath("/", "layout");
   after(() => syncSlots(data.map((b) => b.slot_id)));

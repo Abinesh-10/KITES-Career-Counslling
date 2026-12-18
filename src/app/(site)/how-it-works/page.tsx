@@ -11,9 +11,9 @@ const RULES = [
   ["Pausing and resuming", "Pause, close the tab or switch off your device. Your place is saved, and resuming the same viewing does not use another one."],
   ["Refreshing and poor connections", "Refreshing the page or losing your connection does not use a viewing. If progress can’t be saved, playback pauses until you reconnect."],
   ["One device at a time", "A viewing can play in one place at once. If you start it somewhere else, the earlier player stops."],
-  ["Reopening limit", "An unfinished viewing can be reopened many times, but not without limit. If you reach the limit, contact KITES."],
-  ["After both viewings", "Playback is closed for that purchase. KITES can enable another purchase if appropriate."],
-  ["Payments", "Payments are processed by Razorpay, or paid by UPI straight to KITES if online payment is unavailable. Content and counselling seats are confirmed only after the payment is verified. We never receive or store your card details."],
+  ["Reopening limit", "An unfinished viewing can be reopened many times, but not without limit. If you reach the limit, contact Kitez."],
+  ["After both viewings", "Playback is closed for that purchase. Kitez can enable another purchase if appropriate."],
+  ["Payments", "Payments are processed by Razorpay, or paid by UPI straight to Kitez if online payment is unavailable. Content and counselling seats are confirmed only after the payment is verified. We never receive or store your card details."],
 ];
 
 export default async function HowItWorksPage() {

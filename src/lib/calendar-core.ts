@@ -63,7 +63,7 @@ export function offDayEvent(day: string, note: string, adminUrl: string) {
   return {
     id: offDayEventId(day),
     status: "confirmed",
-    summary: `🚫 KITES closed${reason ? `: ${reason}` : " (day off)"}`.slice(0, 120),
+    summary: `🚫 Kitez closed${reason ? `: ${reason}` : " (day off)"}`.slice(0, 120),
     description: [
       "No counselling sessions can be booked on this day.",
       reason && `Note: ${reason}`,
@@ -85,7 +85,7 @@ export function periodEvent(period: { id: string; startsAt: string; endsAt: stri
   return {
     id: periodEventId(period.id),
     status: "confirmed",
-    summary: `🚫 KITES unavailable${reason ? `: ${reason}` : ""}`.slice(0, 120),
+    summary: `🚫 Kitez unavailable${reason ? `: ${reason}` : ""}`.slice(0, 120),
     description: [
       "No counselling sessions can be booked during these hours.",
       reason && `Note: ${reason}`,
@@ -118,7 +118,7 @@ export function isClosed(
 }
 
 /** Repeating unavailability. weekday: 1 = Monday … 7 = Sunday; times are "HH:MM" in Indian time, 24:00 allowed. */
-/** How many times a student may move one session themselves. After that, they contact KITES. */
+/** How many times a student may move one session themselves. After that, they contact Kitez. */
 export const STUDENT_MOVE_LIMIT = 2;
 
 export type WeeklyRule = { weekday: number; from: string; to: string };
@@ -151,7 +151,7 @@ export function weeklyEvent(rule: { id: string; weekday: number; from: string; t
   return {
     id: weeklyEventId(rule.id),
     status: "confirmed",
-    summary: `🚫 KITES ${wholeDay ? "closed" : "unavailable"} every ${WEEKDAYS[rule.weekday - 1]}${reason ? `: ${reason}` : ""}`.slice(0, 120),
+    summary: `🚫 Kitez ${wholeDay ? "closed" : "unavailable"} every ${WEEKDAYS[rule.weekday - 1]}${reason ? `: ${reason}` : ""}`.slice(0, 120),
     description: [
       `No counselling sessions can be booked ${wholeDay ? "on this day" : "during these hours"}, every week.`,
       reason && `Note: ${reason}`,
@@ -183,7 +183,7 @@ export function slotEvent(
   return {
     id: eventId(slot.id),
     status: "confirmed",
-    summary: `KITES: ${slot.title} (${students.length} booked)`,
+    summary: `Kitez: ${slot.title} (${students.length} booked)`,
     description: `${students.join("\n")}\n\nDetails: ${adminUrl}`,
     start: { dateTime: slot.startsAt },
     end: { dateTime: slot.endsAt },

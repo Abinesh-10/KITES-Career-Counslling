@@ -33,7 +33,7 @@ export default async function Requests() {
       {pending.length === 0 && <p className="panel px-4 py-6 text-sm text-muted">No requests are waiting.</p>}
       <ul className="space-y-3">
         {pending.map((r) => {
-          const chat = r.student && studentWhatsApp(r.student.phone, `Hello ${r.student.full_name || ""}, this is Premalatha from KITES. About your request for ${formatDateTime(r.starts_at)}: `);
+          const chat = r.student && studentWhatsApp(r.student.phone, `Hello ${r.student.full_name || ""}, this is Premalatha from Kitez. About your request for ${formatDateTime(r.starts_at)}: `);
           return (
             <li key={r.id} className="panel p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">

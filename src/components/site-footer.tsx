@@ -40,7 +40,7 @@ export function SiteFooter() {
           ]}
         />
         <Column
-          title="KITES"
+          title="Kitez"
           links={[
             { href: "/counselling", label: "Book counselling" },
             { href: "/contact", label: "Contact us" },

@@ -40,7 +40,7 @@ export function EnquiryForm() {
         name="consent"
         label={
           <>
-            I am the parent or guardian, or have their permission. KITES may contact me about this enquiry, as described in the{" "}
+            I am the parent or guardian, or have their permission. Kitez may contact me about this enquiry, as described in the{" "}
             <Link href="/privacy" className="text-link">privacy policy</Link>.
           </>
         }

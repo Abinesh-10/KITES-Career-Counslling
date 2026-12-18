@@ -4,7 +4,7 @@ import { listCategories } from "@/lib/data/categories";
 
 export const metadata: Metadata = {
   title: "Online career-exploration programmes",
-  description: "KITES career-exploration videos for PCM, PCB and Designing students.",
+  description: "Kitez career-exploration videos for PCM, PCB and Designing students.",
   alternates: { canonical: "/programmes" },
 };
 

@@ -47,7 +47,7 @@ export async function getLookAfter(db: Db, closed: (slot: { startsAt: string; en
     .sort((a, b) => a.slot.starts_at.localeCompare(b.slot.starts_at));
 }
 
-/** Upcoming whole days KITES is closed (dates only, no private notes). Empty if they can’t be read. */
+/** Upcoming whole days Kitez is closed (dates only, no private notes). Empty if they can’t be read. */
 export async function getOffDays(): Promise<string[]> {
   if (!isAdminDbConfigured()) return [];
   try {

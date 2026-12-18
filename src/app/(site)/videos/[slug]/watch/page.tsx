@@ -42,7 +42,7 @@ export default async function WatchPage({ params }: { params: Promise<{ slug: st
           title="You’ve completed both viewings"
           action={<Link href={`/videos/${slug}`} className="btn btn-outline">Video details</Link>}
         >
-          Playback is now closed for this purchase. If you need to watch it again, contact KITES.
+          Playback is now closed for this purchase. If you need to watch it again, contact Kitez.
         </EmptyState>
       )}
       <p className="hint mt-6">

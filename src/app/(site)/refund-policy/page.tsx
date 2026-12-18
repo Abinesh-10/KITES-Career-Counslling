@@ -3,7 +3,7 @@ import { LegalPage } from "@/components/legal-page";
 
 export const metadata: Metadata = { title: "Refunds and cancellations", robots: { index: false } };
 
-// The time limits below are proposals. KITES must approve or change them.
+// The time limits below are proposals. Kitez must approve or change them.
 export default function RefundPolicyPage() {
   return (
     <LegalPage
@@ -26,7 +26,7 @@ export default function RefundPolicyPage() {
         { title: "Packages and part-used services", paragraphs: [
           "If you bought several sessions together and cancel part-way, any refund covers only unused parts, after allowing for the regular price of the parts already delivered.",
         ] },
-        { title: "If KITES cancels or reschedules", points: [
+        { title: "If Kitez cancels or reschedules", points: [
           "You can choose another date or a full refund. This also applies if a group session is cancelled.",
           "We will tell you as early as we reasonably can.",
         ] },

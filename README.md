@@ -1,4 +1,4 @@
-# KITES Career Counselling
+# Kitez Career Counselling
 
 [![Tests](https://github.com/Abinesh-10/KITES-Career-Counslling/actions/workflows/ci.yml/badge.svg)](https://github.com/Abinesh-10/KITES-Career-Counslling/actions/workflows/ci.yml)
 
@@ -159,13 +159,13 @@ Without these settings nothing is emailed and everything else works. With them:
 |---|---|
 | A new enquiry arrives | The counsellor (`ADMIN_NOTIFY_EMAIL`) |
 | A session is booked and paid | The student (confirmation) and the counsellor |
-| KITES moves or cancels a session | The student |
+| Kitez moves or cancels a session | The student |
 | A student changes their own session time | The counsellor |
 | The day before a session | The student (reminder, sent at 9:00 am IST) |
 
 1. Create a free account at [resend.com](https://resend.com) and an API key (*Sending access*). Put it in `RESEND_API_KEY`.
 2. Set `ADMIN_NOTIFY_EMAIL` to the counsellor's address.
-3. **Students only receive email once your domain is verified in Resend** (add the DNS records it shows), then set `EMAIL_FROM`, e.g. `KITES Career Counselling <bookings@your-domain.in>`. Until then Resend only delivers to the address the Resend account was created with.
+3. **Students only receive email once your domain is verified in Resend** (add the DNS records it shows), then set `EMAIL_FROM`, e.g. `Kitez Career Counselling <bookings@your-domain.in>`. Until then Resend only delivers to the address the Resend account was created with.
 4. Reminders: set `CRON_SECRET` to a long random string. On Vercel, `vercel.json` already runs `/api/cron/reminders` daily at 03:30 UTC (9:00 am IST). On another host, call that address daily with the header `Authorization: Bearer <CRON_SECRET>`.
 
 Each email is sent at most once (confirmations and reminders are recorded on the booking), and a failed email never blocks a booking or payment.
@@ -189,7 +189,7 @@ in the Razorpay dashboard; a **full** refund withdraws access.
 If Razorpay is unavailable, students can pay straight to the counsellor's UPI ID.
 It is **off until you add a UPI ID** in *Admin > Settings*.
 
-1. The student sees a QR code, the UPI ID and a "KITES-XXXXXXXX" reference. They pay the exact amount.
+1. The student sees a QR code, the UPI ID and a "KITEZ-XXXXXXXX" reference. They pay the exact amount.
 2. They enter the 12-digit **UTR** from their UPI app and attach a screenshot.
 3. The claim appears in *Admin > Revenue > UPI payments* (and by email, if email is set up).
 4. The admin finds the **same UTR and amount in the bank or UPI app**, then presses **Approve** (or **Reject** with a reason the student sees).
@@ -278,8 +278,8 @@ Things to know:
 - All-day or timed events added in Google do not appear as off days on the admin month grid. The selected day lists its Google busy times.
 - A slot that clashes with a Google event may still be listed; the student is told it is unavailable when they try to book.
 - If Google cannot be reached, bookings and payments still go through and the clash check is skipped. Use **Sync now** afterwards.
-- Google does not send changes to the website. Deleting or moving a KITES event in Google does not cancel or move the booking.
-- Off days marked on the site appear in Google as a red all-day banner, "KITES closed", with the private note in the title. Reopening the day removes it. Off days added in Google do not close the site.
+- Google does not send changes to the website. Deleting or moving a Kitez event in Google does not cancel or move the booking.
+- Off days marked on the site appear in Google as a red all-day banner, "Kitez closed", with the private note in the title. Reopening the day removes it. Off days added in Google do not close the site.
 - No Google Meet links or calendar invitations are created.
 
 ## Student workbooks

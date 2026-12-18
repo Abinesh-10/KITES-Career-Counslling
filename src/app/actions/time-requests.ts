@@ -44,7 +44,7 @@ export async function requestTime(_: ActionState, form: FormData): Promise<Actio
   const endsAt = new Date(Date.parse(startsAt) + service.duration_minutes * 60_000).toISOString();
   const { data: off, error: offError } = await db.rpc("is_day_off", { p_starts: startsAt, p_ends: endsAt });
   if (offError) throw new Error(offError.message);
-  if (off) return { ok: false, message: "KITES isn’t available then. Please choose another day or time.", errors: { day: "Not available." } };
+  if (off) return { ok: false, message: "Kitez isn’t available then. Please choose another day or time.", errors: { day: "Not available." } };
 
   // a time the student already holds or has booked (or one that overlaps it) needs no request
   const { data: mine, error: mineError } = await db.from("counselling_bookings")
@@ -62,13 +62,13 @@ export async function requestTime(_: ActionState, form: FormData): Promise<Actio
   const { error } = await db.from("time_requests").insert({
     user_id: viewer.id, service_id: service.id, starts_at: startsAt, student_note: data.note,
   });
-  if (error?.code === "23505") return { ok: false, message: "You have already asked for that time. KITES will reply soon." };
-  if (error?.code === "PGRST205" || error?.code === "42P01") return { ok: false, message: "Asking for another time isn’t switched on yet. Please choose a listed time, or contact KITES." };
+  if (error?.code === "23505") return { ok: false, message: "You have already asked for that time. Kitez will reply soon." };
+  if (error?.code === "PGRST205" || error?.code === "42P01") return { ok: false, message: "Asking for another time isn’t switched on yet. Please choose a listed time, or contact Kitez." };
   if (error) throw new Error(error.message);
 
   refresh();
   after(() => notifyTimeRequested({ student: viewer.fullName || viewer.email, service: service.title, startsAt, note: data.note }));
-  return { ok: true, message: "Request sent. It isn’t booked yet: KITES will look at it and tell you by email, and you can see it in My bookings." };
+  return { ok: true, message: "Request sent. It isn’t booked yet: Kitez will look at it and tell you by email, and you can see it in My bookings." };
 }
 
 export async function cancelTimeRequest(_: ActionState, form: FormData): Promise<ActionState> {

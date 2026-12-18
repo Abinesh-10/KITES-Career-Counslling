@@ -51,7 +51,7 @@ function document(title, blocks) {
     ops = [];
     pages.push(ops);
     patang(M + 14, H - 30, 0.75);
-    text("KITES Career Counselling", M + 36, H - 48, 11, true, TEAL);
+    text("Kitez Career Counselling", M + 36, H - 48, 11, true, TEAL);
     text("Discover. Explore. Choose.", M + 36, H - 62, 9, false, TEAL);
     rule(M, H - 78, W - M, TEAL, 1.5);
     text(title, M, 28, 8, false, GREY);
@@ -155,7 +155,7 @@ function document(title, blocks) {
   const xref = Buffer.byteLength(out, "latin1");
   out += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
   out += offsets.map((o) => `${String(o).padStart(10, "0")} 00000 n \n`).join("");
-  out += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R /Info << /Title (${esc(title)}) /Author (KITES Career Counselling) >> >>\nstartxref\n${xref}\n%%EOF\n`;
+  out += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R /Info << /Title (${esc(title)}) /Author (Kitez Career Counselling) >> >>\nstartxref\n${xref}\n%%EOF\n`;
   return { bytes: Buffer.from(out, "latin1"), pages: pages.length };
 }
 

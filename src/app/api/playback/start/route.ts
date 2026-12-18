@@ -18,7 +18,7 @@ const REFUSALS: Record<string, [number, string]> = {
   unavailable: [409, "This video is temporarily unavailable. Your viewings are unaffected."],
   confirm_new_view: [409, "Confirm to begin a new viewing."],
   in_use: [409, "This viewing is open on another device or tab."],
-  start_limit: [429, "This viewing has been reopened too many times. Please contact KITES to reset it."],
+  start_limit: [429, "This viewing has been reopened too many times. Please contact Kitez to reset it."],
 };
 
 export const POST = studentRoute(schema, async (input, viewer) => {

@@ -15,7 +15,7 @@ const anchor = (title: string) => title.toLowerCase().replace(/[^a-z0-9]+/g, "-"
 type Props = { path: string; title: string; summary: string; sections: LegalSection[]; draft?: boolean };
 
 /**
- * Policy pages. Set `draft` to false only after KITES and a legal adviser have
+ * Policy pages. Set `draft` to false only after Kitez and a legal adviser have
  * approved the wording, including the proposed time limits.
  */
 export function LegalPage({ path, title, summary, sections, draft = true }: Props) {
@@ -34,7 +34,7 @@ export function LegalPage({ path, title, summary, sections, draft = true }: Prop
           ))}
         </nav>
         {draft && (
-          <Notice tone="warn" className="mt-6">Draft for approval. This wording takes effect only once KITES and a legal adviser approve it.</Notice>
+          <Notice tone="warn" className="mt-6">Draft for approval. This wording takes effect only once Kitez and a legal adviser approve it.</Notice>
         )}
         <div className="mt-10 grid gap-12 lg:grid-cols-[15rem_minmax(0,44rem)]">
           <nav aria-label="On this page" className="lg:sticky lg:top-24 lg:self-start">

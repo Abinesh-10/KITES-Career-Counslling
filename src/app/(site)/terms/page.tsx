@@ -11,7 +11,7 @@ export default function TermsPage() {
       summary="The rules for using this website, buying videos and booking sessions."
       sections={[
         { title: "Agreement", paragraphs: [
-          "By using this website, creating an account, or buying or booking a service from KITES Career Counselling, you agree to these terms, the privacy policy and the refunds and cancellations policy.",
+          "By using this website, creating an account, or buying or booking a service from Kitez Career Counselling, you agree to these terms, the privacy policy and the refunds and cancellations policy.",
         ] },
         { title: "Accounts and eligibility", points: [
           "Give accurate information and keep it up to date.",
@@ -42,7 +42,7 @@ export default function TermsPage() {
         ] },
         { title: "Prices and payments", points: [
           "Prices are shown in Indian rupees. The price shown at checkout is the price charged for that order.",
-          "Razorpay processes online payments under its own terms. If online payment is unavailable, you may pay by UPI straight to KITES and send us the payment reference. The order is confirmed once we have checked that payment.",
+          "Razorpay processes online payments under its own terms. If online payment is unavailable, you may pay by UPI straight to Kitez and send us the payment reference. The order is confirmed once we have checked that payment.",
           "If money is received but we cannot complete the order, the payment is marked “Refund due” and refunded as described in the refund policy.",
         ] },
         { title: "Counselling and assessments", points: [
@@ -56,7 +56,7 @@ export default function TermsPage() {
           "Courses, eligibility rules, fees and dates change. Confirm them with official sources before acting.",
         ] },
         { title: "Content and downloads", paragraphs: [
-          "The website, videos and workbooks belong to KITES or their respective owners. You may download and print the free workbooks for personal or family use. Do not sell or republish them.",
+          "The website, videos and workbooks belong to Kitez or their respective owners. You may download and print the free workbooks for personal or family use. Do not sell or republish them.",
         ] },
         { title: "Availability and responsibility", paragraphs: [
           "We try to keep the service available but cannot promise it will never be interrupted. If a fault on our side stops you from using a purchase, we will restore access or offer a suitable remedy. Nothing in these terms limits rights that cannot be limited under law. Otherwise, our responsibility for a purchase is limited to the amount you paid for it.",

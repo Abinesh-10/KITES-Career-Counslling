@@ -9,7 +9,7 @@ export function ApprovedPayment({ slotId, pricePaise, paymentsReady, upiReady }:
   slotId: string; pricePaise: number; paymentsReady: boolean; upiReady: boolean;
 }) {
   const payload = { slotId, note: "" };
-  if (!paymentsReady && !upiReady) return <p className="text-sm font-medium text-warn">Online payment isn’t available yet. Please contact KITES.</p>;
+  if (!paymentsReady && !upiReady) return <p className="text-sm font-medium text-warn">Online payment isn’t available yet. Please contact Kitez.</p>;
   return (
     <div className="max-w-sm space-y-3">
       {paymentsReady ? (

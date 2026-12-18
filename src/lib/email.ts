@@ -9,7 +9,7 @@ const read = (name: string) => process.env[name]?.trim() || "";
 export const emailEnv = {
   get apiKey() { return read("RESEND_API_KEY"); },
   // until a domain is verified in Resend, only its test sender works, and only to the account's own address
-  get from() { return read("EMAIL_FROM") || "KITES Career Counselling <onboarding@resend.dev>"; },
+  get from() { return read("EMAIL_FROM") || "Kitez Career Counselling <onboarding@resend.dev>"; },
   get admin() { return read("ADMIN_NOTIFY_EMAIL"); },
 };
 
@@ -29,10 +29,10 @@ export function renderEmail({ heading, lines, button }: Omit<Email, "to" | "subj
   const html = `<!doctype html><html><body style="margin:0;background:#f6f1e7;font-family:Arial,Helvetica,sans-serif">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f6f1e7;padding:24px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-top:4px solid #0b4f53;border-radius:4px">
-<tr><td style="padding:22px 24px 6px"><p style="margin:0;font-size:13px;font-weight:700;letter-spacing:.08em;color:#e8735f">KITES CAREER COUNSELLING</p></td></tr>
+<tr><td style="padding:22px 24px 6px"><p style="margin:0;font-size:13px;font-weight:700;letter-spacing:.08em;color:#e8735f">KITEZ CAREER COUNSELLING</p></td></tr>
 <tr><td style="padding:6px 24px 24px"><h1 style="margin:0 0 16px;font-size:22px;line-height:1.3;color:#0b4f53">${escape(heading)}</h1>${body}${cta}</td></tr>
 </table>
-<p style="margin:14px 0 0;font-size:12px;color:#5f6b6c">You received this because of a booking or enquiry with KITES Career Counselling.</p>
+<p style="margin:14px 0 0;font-size:12px;color:#5f6b6c">You received this because of a booking or enquiry with Kitez Career Counselling.</p>
 </td></tr></table></body></html>`;
   const text = [heading, "", ...lines, ...(button ? ["", `${button.label}: ${button.href}`] : [])].join("\n");
   return { html, text };

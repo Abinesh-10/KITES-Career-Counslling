@@ -30,7 +30,7 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
         <input type="hidden" name="next" value={target} />
         <Field name="fullName" label="Full name" autoComplete="name" required />
         <Field name="email" label="Email" type="email" autoComplete="email" required />
-        <Field name="phone" label="Phone number (optional)" type="tel" autoComplete="tel" hint="Helps KITES reach you about counselling bookings." />
+        <Field name="phone" label="Phone number (optional)" type="tel" autoComplete="tel" hint="Helps Kitez reach you about counselling bookings." />
         <Field name="password" label="Password" type="password" autoComplete="new-password" hint="At least 10 characters, with a letter and a number." required />
         <Field name="confirmPassword" label="Confirm password" type="password" autoComplete="new-password" required />
         <div className="group/age space-y-5">
@@ -46,7 +46,7 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
             <Field name="parentPhone" label="Parent or guardian’s phone number" type="tel" autoComplete="off" />
             <Checkbox
               name="parentConsent"
-              label="I am this student’s parent or guardian. I agree to the account being created and to KITES using these details as described in the privacy policy."
+              label="I am this student’s parent or guardian. I agree to the account being created and to Kitez using these details as described in the privacy policy."
             />
           </fieldset>
         </div>

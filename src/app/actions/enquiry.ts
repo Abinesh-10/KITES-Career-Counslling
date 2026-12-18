@@ -10,7 +10,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 
 const received = (reference: string): ActionState => ({
   ok: true,
-  message: `Thank you. We’ve received your enquiry${reference ? ` (reference ${reference})` : ""}. KITES will contact you using the method you chose.`,
+  message: `Thank you. We’ve received your enquiry${reference ? ` (reference ${reference})` : ""}. Kitez will contact you using the method you chose.`,
 });
 
 export async function submitEnquiry(_: ActionState, form: FormData): Promise<ActionState> {

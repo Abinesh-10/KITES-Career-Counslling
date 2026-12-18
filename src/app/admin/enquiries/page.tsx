@@ -52,7 +52,7 @@ export default async function Enquiries({ searchParams }: { searchParams: Promis
                 : <a className="text-link" href={`tel:+${e.phone}`}>+{e.phone}</a>}
             </p>
             {(() => {
-              const reply = studentWhatsApp(e.phone, `Hello ${e.parent_name}, this is Premalatha from KITES Career Counselling. Thank you for your enquiry about ${e.student_name} (reference ${e.reference}). When would be a good time to talk?`);
+              const reply = studentWhatsApp(e.phone, `Hello ${e.parent_name}, this is Premalatha from Kitez Career Counselling. Thank you for your enquiry about ${e.student_name} (reference ${e.reference}). When would be a good time to talk?`);
               return reply && (
                 <a href={reply} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-sm mt-3">
                   Reply on WhatsApp with a ready message
