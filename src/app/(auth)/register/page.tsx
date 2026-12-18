@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { register } from "@/app/actions/auth";
 import { AuthShell } from "@/components/auth-shell";
 import { ActionForm, Checkbox, Field, SubmitButton } from "@/components/form";
+import { SignupDone } from "@/components/signup-done";
 import { getViewer } from "@/lib/auth";
 import { safeNextPath } from "@/lib/safe-redirect";
 
@@ -25,6 +26,7 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
       }
     >
       <ActionForm action={register}>
+        <SignupDone>
         <input type="hidden" name="next" value={target} />
         <Field name="fullName" label="Full name" autoComplete="name" required />
         <Field name="email" label="Email" type="email" autoComplete="email" required />
@@ -58,6 +60,7 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
           }
         />
         <SubmitButton className="btn btn-primary w-full" pendingLabel="Creating account…">Create account</SubmitButton>
+        </SignupDone>
       </ActionForm>
     </AuthShell>
   );

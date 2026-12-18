@@ -68,7 +68,7 @@ export async function register(_: ActionState, form: FormData): Promise<ActionSt
   if (result.session) redirect(next);
   return {
     ok: true,
-    message: "Check your email for a confirmation link. If you already have an account, log in or reset your password instead.",
+    message: `We sent a confirmation link to ${data.email}.`,
   };
 }
 
