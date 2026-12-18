@@ -25,7 +25,7 @@ const monthName = (month: string) =>
   new Intl.DateTimeFormat("en-IN", { month: "long", year: "numeric", timeZone: TIME_ZONE }).format(dayStart(`${month}-01`));
 
 type Booking = {
-  id: string; status: string; student_note: string; notes: Note[];
+  id: string; status: string; hold_expires_at: string | null; student_note: string; notes: Note[];
   student: { id: string; full_name: string; email: string; phone: string };
 };
 type Slot = {
@@ -47,7 +47,7 @@ export default async function AdminCalendar({ searchParams }: { searchParams: Pr
   const nowIso = new Date().toISOString();
   const [slotResult, offResult, busy, closures] = await Promise.all([
     allRows<unknown>((first, last) => db.from("counselling_slots")
-      .select("id, service_id, starts_at, ends_at, status, capacity, meeting_details, service:counselling_services(title, type), bookings:counselling_bookings(id, status, student_note, student:profiles(id, full_name, email, phone), notes:counsellor_notes(id, body, booking_id, created_at, updated_at))")
+      .select("id, service_id, starts_at, ends_at, status, capacity, meeting_details, service:counselling_services(title, type), bookings:counselling_bookings(id, status, hold_expires_at, student_note, student:profiles(id, full_name, email, phone), notes:counsellor_notes(id, body, booking_id, created_at, updated_at))")
       .gte("starts_at", from).lt("starts_at", to).order("starts_at").order("id").range(first, last)),
     db.from("closed_days").select("day, note").gte("day", `${month}-01`).lt("day", `${shiftMonth(month, 1)}-01`),
     busyTimes(dayStart(selected).toISOString(), dayStart(addDays(selected, 1)).toISOString()),
@@ -112,7 +112,9 @@ export default async function AdminCalendar({ searchParams }: { searchParams: Pr
   }
   const confirmed = (list: Slot[]) =>
     list.filter((s) => s.status === "open").reduce((n, s) => n + s.bookings.filter((b) => b.status === "confirmed").length, 0);
-  const openSlots = (list: Slot[]) => list.filter((s) => s.status === "open").length;
+  // free times still to come: not past, not cancelled, and not confirmed or being held for a student
+  const openSlots = (list: Slot[]) => list.filter((s) => s.status === "open" && Date.parse(s.starts_at) > Date.now()
+    && !s.bookings.some((b) => b.status === "confirmed" || (b.status === "held" && b.hold_expires_at !== null && Date.parse(b.hold_expires_at) > Date.now()))).length;
 
   const daySlots = byDay.get(selected) ?? [];
   // a day can hold dozens of free times, so only sessions with bookings are listed

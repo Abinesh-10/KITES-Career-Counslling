@@ -67,8 +67,8 @@ export default async function BookingsPage() {
                     </div>
                     <StatusBadge status={r.status === "pending" ? "awaiting" : r.status} />
                   </div>
-                  {r.note && <p className="mt-3 text-sm text-muted"><span className="font-semibold text-ink">Your note:</span> {r.note}</p>}
-                  {r.reply && <p className="mt-3 text-sm"><span className="font-semibold text-brand">From KITES:</span> {r.reply}</p>}
+                  {r.note && <p className="mt-3 break-words text-sm text-muted"><span className="font-semibold text-ink">Your note:</span> {r.note}</p>}
+                  {r.reply && <p className="mt-3 break-words text-sm"><span className="font-semibold text-brand">From KITES:</span> {r.reply}</p>}
                   {r.status === "pending" && (
                     <ActionForm action={cancelTimeRequest} confirm="Cancel this request?" className="mt-4">
                       <input type="hidden" name="id" value={r.id} />
@@ -77,7 +77,7 @@ export default async function BookingsPage() {
                   )}
                   {r.status === "approved" && r.slotId && (
                     <div className="mt-4 space-y-3">
-                      <p className="text-sm font-semibold text-lagoon">Approved. This time is held for you. It is confirmed once you pay.</p>
+                      <p className="text-sm font-semibold text-lagoon">Approved. This time is held for you{r.holdUntil ? ` until ${formatDateTime(r.holdUntil)}` : ""}. It is confirmed once you pay.</p>
                       {r.payable
                         ? <ApprovedPayment slotId={r.slotId} pricePaise={r.pricePaise} paymentsReady={paymentsReady} upiReady={Boolean(upi)} />
                         : <p className="text-sm text-muted">This time has passed. Please ask for another.</p>}
@@ -115,7 +115,7 @@ export default async function BookingsPage() {
                     </p>
                   </div>
                 )}
-                {b.note && <p className="mt-3 text-sm text-muted"><span className="font-semibold text-ink">Your note:</span> {b.note}</p>}
+                {b.note && <p className="mt-3 break-words text-sm text-muted"><span className="font-semibold text-ink">Your note:</span> {b.note}</p>}
                 {b.status === "confirmed" && !b.slotCancelled && hours > 0 && new Date(b.startsAt).getTime() > Date.now() && (
                   (movesMade.get(b.id) ?? 0) >= STUDENT_MOVE_LIMIT ? (
                     <p className="mt-4 text-sm text-muted">You have already changed this session’s time. To change it again, contact KITES.</p>

@@ -30,7 +30,7 @@ export default async function Revenue({ searchParams }: { searchParams: Promise<
   const transactions = must(list) as any[];
 
   return (
-    <AdminPage title="Revenue" intro="Totals include only payments verified as paid. Pending, failed, cancelled, refund-due and refunded payments are excluded. Issue refunds in the Razorpay dashboard; the webhook updates them here.">
+    <AdminPage title="Revenue" intro="Totals include only payments verified as paid. Pending, failed, cancelled, refund-due and refunded payments are excluded. Return refunds by UPI or from the Razorpay dashboard; Razorpay refunds update here by themselves.">
       <dl className="panel grid sm:grid-cols-3 sm:divide-x sm:divide-line">
         {[["Total verified revenue", stats.revenue_paise], ["From videos", stats.video_revenue_paise], ["From counselling", stats.counselling_revenue_paise]].map(([label, value]) => (
           <div key={label} className="p-5">

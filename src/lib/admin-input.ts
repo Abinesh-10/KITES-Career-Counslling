@@ -12,7 +12,7 @@ export const intField = (min: number, max: number) =>
   z
     .string()
     .trim()
-    .regex(/^\d+$/, "Enter a whole number.")
+    .regex(/^\d+$/, `Enter a whole number from ${min} to ${max}.`)
     .transform(Number)
     .refine((n) => n >= min && n <= max, `Enter a number from ${min} to ${max}.`);
 

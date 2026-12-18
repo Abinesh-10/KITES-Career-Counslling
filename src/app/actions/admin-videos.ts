@@ -17,7 +17,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 const detailsSchema = z.object({
   title: z.string().trim().min(3, "Use at least 3 characters.").max(160, "Keep the title under 160 characters."),
   description: z.string().trim().max(5000, "Keep the description under 5,000 characters."),
-  categoryId: uuidField,
+  categoryId: z.uuid("Choose a category."),
   price: rupeesField,
   isFeatured: z.string().optional(),
   previewEnabled: z.string().optional(),

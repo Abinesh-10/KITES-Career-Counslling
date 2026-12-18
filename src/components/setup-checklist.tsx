@@ -3,17 +3,19 @@ import Link from "next/link";
 import { isEmailConfigured } from "@/lib/email";
 import { isBunnyConfigured, isGoogleCalendarConfigured, isRazorpayConfigured } from "@/lib/env.server";
 import { adminDb, must } from "@/lib/data/admin";
+import { getUpiSettings } from "@/lib/data/upi";
 
 type Step = { done: boolean; title: string; next: string; href?: string; optional?: boolean };
 
 /** What still stands between this site and its first booking or sale. */
 export async function SetupChecklist() {
   const db = await adminDb();
-  const [services, openTimes, videos] = await Promise.all([
+  const [services, openTimes, videos, upi] = await Promise.all([
     db.from("counselling_services").select("id").eq("type", "individual").eq("is_active", true).order("created_at").limit(1),
     // seats left already allows for off days and bookings
     db.rpc("upcoming_slots").limit(1000),
     db.from("videos").select("id", { count: "exact", head: true }).eq("is_published", true),
+    getUpiSettings(),
   ]);
   if (videos.error) throw new Error("Could not check the videos.");
   const service = must(services)[0];
@@ -30,8 +32,9 @@ export async function SetupChecklist() {
       href: service ? `/admin/counselling/${service.id}` : "/admin/counselling",
     },
     {
-      done: isRazorpayConfigured(), title: "Connect Razorpay",
-      next: "Students can’t pay or complete a booking until this is done. See the README.",
+      done: isRazorpayConfigured() || Boolean(upi), title: "Turn on a way to pay",
+      next: "Students can’t pay or complete a booking until this is done. Add a UPI ID in Settings, or connect Razorpay (see the README).",
+      href: "/admin/settings",
     },
     { done: isBunnyConfigured(), title: "Connect Bunny Stream", next: "Needed to upload and play videos. See the README." },
     { done: Boolean(videos.count), title: "Publish a video", next: "Programmes stays empty until then.", href: "/admin/videos" },

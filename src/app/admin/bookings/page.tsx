@@ -23,7 +23,7 @@ export default async function AdminBookings({ searchParams }: { searchParams: Pr
   const bookings = must(bookingResult) as any[];
 
   return (
-    <AdminPage title="Counselling bookings" intro="Cancelling here does not refund the payment. Issue refunds in the Razorpay dashboard.">
+    <AdminPage title="Counselling bookings" intro="Cancelling a paid session puts its payment on the Revenue page under “Refund due”. KITES then returns the money itself, by UPI or from the Razorpay dashboard.">
       {bookings.length === 0 && <p className="panel px-4 py-6 text-sm text-muted">No bookings yet.</p>}
       <ul className="space-y-3">
         {bookings.map((b) => {

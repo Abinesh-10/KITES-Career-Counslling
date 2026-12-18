@@ -12,7 +12,7 @@ export default async function PaymentsPage() {
 
   return (
     <>
-      <PageHeader title="Payments" intro="Every payment attempt on your account, with the Razorpay references you can quote if you need help." />
+      <PageHeader title="Payments" intro="Every payment attempt on your account, with the payment references you can quote if you need help." />
       <div className="container-page space-y-6 py-10">
         {payments.some((p) => p.status === "needs_refund") && (
           <Notice tone="warn">
