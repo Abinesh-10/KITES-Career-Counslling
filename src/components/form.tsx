@@ -191,11 +191,11 @@ export function Checkbox({ name, label, defaultChecked }: { name: string; label:
 }
 
 export function SubmitButton({
-  children, className = "btn btn-primary", pendingLabel = "Please wait…",
-}: { children: React.ReactNode; className?: string; pendingLabel?: string }) {
+  children, className = "btn btn-primary", pendingLabel = "Please wait…", disabled = false,
+}: { children: React.ReactNode; className?: string; pendingLabel?: string; disabled?: boolean }) {
   const { pending } = useFormStatus();
   return (
-    <button type="submit" className={className} disabled={pending} aria-busy={pending}>
+    <button type="submit" className={className} disabled={pending || disabled} aria-busy={pending}>
       {pending && <LoaderCircle aria-hidden size={16} className="animate-spin" />}
       {pending ? pendingLabel : children}
     </button>

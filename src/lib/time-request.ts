@@ -1,5 +1,5 @@
 import { addDays, istDay } from "./calendar-core";
-import { istLocalToIso } from "./format";
+import { formatDateTime, istLocalToIso } from "./format";
 import { DAY_END_HOUR, DAY_START_HOUR, hourName } from "./timings";
 
 /** A student asking for a time that isn't listed. These rules are the same in the form and on the server. */
@@ -17,11 +17,35 @@ export function requestTimes(durationMinutes: number) {
   return out;
 }
 
-/** The first and last day a request can be for (Indian dates). */
-export const requestDays = (now = new Date()) => ({
-  first: istDay(new Date(now.getTime() + REQUEST_MIN_LEAD_HOURS * 3_600_000)),
+/** The first moment a request can be for: the first quarter hour that is at least 12 hours away. */
+export function earliestRequest(durationMinutes: number, now = new Date(), offDays: string[] = []): string {
+  const limit = now.getTime() + REQUEST_MIN_LEAD_HOURS * 3_600_000;
+  const times = requestTimes(durationMinutes);
+  let day = istDay(new Date(limit));
+  for (let i = 0; i < REQUEST_MAX_DAYS; i++, day = addDays(day, 1)) {
+    if (offDays.includes(day)) continue;
+    for (const t of times) {
+      const iso = istLocalToIso(`${day}T${t.value}`);
+      if (iso && Date.parse(iso) >= limit) return iso;
+    }
+  }
+  return new Date(limit).toISOString();
+}
+
+/** The first and last day a request can be for (Indian dates). Today only counts if some time today is far enough ahead. */
+export const requestDays = (now = new Date(), durationMinutes = 15, offDays: string[] = []) => ({
+  first: istDay(earliestRequest(durationMinutes, now, offDays)),
   last: addDays(istDay(now), REQUEST_MAX_DAYS),
 });
+
+/** The times on one day, each marked if it is too soon to ask for. */
+export function requestTimesOn(day: string, durationMinutes: number, now = new Date()) {
+  const limit = now.getTime() + REQUEST_MIN_LEAD_HOURS * 3_600_000;
+  return requestTimes(durationMinutes).map((t) => {
+    const iso = istLocalToIso(`${day}T${t.value}`);
+    return { ...t, tooSoon: !iso || Date.parse(iso) < limit };
+  });
+}
 
 export function checkRequestedTime(day: string, time: string, durationMinutes: number, now = new Date()):
   { ok: true; startsAt: string } | { ok: false; message: string } {
@@ -30,11 +54,11 @@ export function checkRequestedTime(day: string, time: string, durationMinutes: n
   if (!requestTimes(durationMinutes).some((t) => t.value === time)) {
     return { ok: false, message: `Sessions start between ${hourName(DAY_START_HOUR)} and ${hourName(DAY_END_HOUR)}, on the quarter hour.` };
   }
-  const { first, last } = requestDays(now);
   if (Date.parse(iso) < now.getTime() + REQUEST_MIN_LEAD_HOURS * 3_600_000) {
-    return { ok: false, message: `Please ask at least ${REQUEST_MIN_LEAD_HOURS} hours ahead.` };
+    return { ok: false, message: `That is too soon. The earliest time you can ask for is ${formatDateTime(earliestRequest(durationMinutes, now))}.` };
   }
-  if (day < first || day > last) return { ok: false, message: `Choose a day within the next ${REQUEST_MAX_DAYS} days.` };
+  const { last } = requestDays(now, durationMinutes);
+  if (day > last) return { ok: false, message: `Choose a day within the next ${REQUEST_MAX_DAYS} days.` };
   return { ok: true, startsAt: iso };
 }
 
